@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ITOPs360 monitoring data
+logs/
+
+# Local backup files
+src/monitoring/system_monitor_backup.py

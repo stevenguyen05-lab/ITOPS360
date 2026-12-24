@@ -23,6 +23,9 @@ def get_database_connection():
 
     connection = sqlite3.connect(DATABASE_FILE)
 
+    # Enable foreign key enforcement for this connection
+    connection.execute("PRAGMA foreign_keys = ON")
+
     connection.row_factory = sqlite3.Row
 
     return connection

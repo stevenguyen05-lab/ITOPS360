@@ -1,6 +1,7 @@
 
 import unittest
 import tempfile
+import sqlite3
 
 from pathlib import Path
 from unittest.mock import patch
@@ -46,6 +47,19 @@ class TestDatabaseManager(unittest.TestCase):
         self.assertIsNotNone(connection)
 
         connection.close()
+
+    def test_foreign_keys_are_enabled(self):
+        connection = database_manager.get_database_connection()
+
+        try:
+            foreign_keys = connection.execute(
+                "PRAGMA foreign_keys"
+            ).fetchone()[0]
+
+            self.assertEqual(foreign_keys, 1)
+
+        finally:
+            connection.close()
 
     def test_initialize_database(self):
         connection = database_manager.get_database_connection()
@@ -138,6 +152,32 @@ class TestDatabaseManager(unittest.TestCase):
 
         self.assertEqual(alert_id, 1)
         self.assertEqual(alerts[0]["metric_id"], metric_id)
+
+    def test_save_alert_with_invalid_metric_id(self):
+        connection = database_manager.get_database_connection()
+
+        try:
+            with self.assertRaises(sqlite3.IntegrityError):
+                connection.execute("""
+                    INSERT INTO alerts (
+                        timestamp,
+                        previous_status,
+                        current_status,
+                        message,
+                        metric_id
+                    )
+                    VALUES (
+                        '2026-12-24T17:30:00',
+                        'Healthy',
+                        'Critical',
+                        'Foreign key test',
+                        -1
+                    )
+                """)
+
+        finally:
+            connection.rollback()
+            connection.close()
 
     def test_get_recent_metrics_limit(self):
         for usage in [30.0, 40.0, 50.0]:

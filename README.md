@@ -1,21 +1,21 @@
 # ITOps360 – IT Operations Monitoring System
 
-A Python-based IT Operations Monitoring System designed to collect system performance metrics, monitor system health, log operational events, and detect potential system issues.
+A Python-based IT Operations Monitoring System designed to collect system performance metrics, evaluate system health, log operational events, detect health status changes, and store monitoring data in a local SQLite database.
 
-This project is being developed as a hands-on portfolio project to strengthen practical skills in Python programming, system monitoring, automation, logging, and IT operations.
+ITOps360 is a hands-on portfolio project developed to build practical experience in Python programming, system monitoring, automation, database management, SQL, testing, and IT operations.
 
 ## Project Overview
 
-ITOps360 provides a centralized approach to monitoring essential system resources, including CPU, memory, disk, and network activity.
+ITOps360 provides a modular approach to monitoring essential system resources, including CPU, memory, disk, and network activity.
 
-The system evaluates resource utilization, assigns health statuses, records monitoring information, and supports automated health alerts.
+The system evaluates resource utilization, assigns health statuses, records operational events, and periodically collects monitoring metrics. It also stores historical system metrics and alert records in an SQLite database for future reporting and analysis.
 
 ## Features
 
 ### 1. System Information Monitoring
 - Collect operating system and system information.
 - Retrieve hostname and platform details.
-- Monitor CPU, memory, and disk information.
+- Monitor essential system resources.
 
 ### 2. CPU Monitoring
 - Monitor overall CPU utilization.
@@ -44,9 +44,9 @@ The system evaluates resource utilization, assigns health statuses, records moni
 - Assign an overall system health status.
 - Identify potential resource utilization issues.
 
-Health status levels:
+Health status thresholds:
 
-| Status | Threshold |
+| Status | Resource Utilization |
 |---|---|
 | Healthy | Below 80% |
 | Warning | 80%–89.9% |
@@ -60,15 +60,27 @@ Health status levels:
 
 ### 8. Automated Monitoring and Alerts
 - Run system health checks periodically.
-- Track changes in overall system health.
+- Support configurable monitoring intervals.
+- Detect changes in overall system health.
 - Generate log alerts when health status changes.
-- Support continuous monitoring with configurable monitoring intervals.
+- Record health status changes in the database.
 - Handle keyboard interruption and stop monitoring gracefully.
+
+### 9. SQLite Database Integration
+- Create and initialize a local SQLite database.
+- Store CPU, memory, and disk metrics.
+- Record overall system health status.
+- Store alert history and health status changes.
+- Retrieve recent monitoring metrics and alert records.
+- Use parameterized SQL queries for database operations.
 
 ## Technologies Used
 
 - **Python** – Core programming language.
 - **psutil** – System and process monitoring.
+- **SQLite** – Local database for monitoring metrics and alerts.
+- **SQL** – Database queries and data analysis.
+- **sqlite3** – Python interface for SQLite.
 - **logging** – Application logging and error tracking.
 - **unittest** – Automated testing.
 - **unittest.mock** – Mock dependencies during testing.
@@ -91,10 +103,14 @@ ITOPS360/
 │   │   ├── health_check.py
 │   │   └── logger.py
 │   │
-│   └── automation/
+│   ├── automation/
+│   │   ├── __init__.py
+│   │   ├── scheduler.py
+│   │   └── alert_manager.py
+│   │
+│   └── database/
 │       ├── __init__.py
-│       ├── scheduler.py
-│       └── alert_manager.py
+│       └── database_manager.py
 │
 ├── tests/
 │   ├── test_logger.py
@@ -104,9 +120,11 @@ ITOPS360/
 │   ├── test_disk_monitor.py
 │   ├── test_network_monitor.py
 │   ├── test_alert_manager.py
-│   └── test_scheduler.py
+│   ├── test_scheduler.py
+│   └── test_database_manager.py
 │
-├── logs/
+├── data/                 # Local SQLite database (not committed)
+├── logs/                 # Application logs (not committed)
 ├── docs/
 ├── .gitignore
 └── README.md
@@ -155,18 +173,46 @@ python -m src.automation.scheduler
 
 The scheduler runs system health checks every 60 seconds by default. Press `Ctrl+C` to stop monitoring gracefully.
 
+The SQLite database is initialized automatically when the scheduler starts.
+
 ### 7. Run Automated Tests
 
+Run the complete test suite:
+
 ```bash
-python -m tests.test_cpu_monitor
-python -m tests.test_memory_monitor
-python -m tests.test_disk_monitor
-python -m tests.test_network_monitor
-python -m tests.test_alert_manager
-python -m tests.test_scheduler
-python -m tests.test_logger
-python -m tests.test_error_handling
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
+
+## Database and Data Storage
+
+ITOps360 uses SQLite to store monitoring information locally.
+
+**Database location:**
+
+```text
+data/itops360.db
+```
+
+The database contains two primary tables:
+
+**system_metrics**
+- `id`
+- `timestamp`
+- `cpu_usage`
+- `memory_usage`
+- `disk_usage`
+- `overall_status`
+
+**alerts**
+- `id`
+- `timestamp`
+- `previous_status`
+- `current_status`
+- `message`
+
+The database supports historical monitoring queries and provides a foundation for future reporting and visualization.
+
+The SQLite database and application logs are excluded from Git tracking to avoid committing local runtime data.
 
 ## Development Roadmap
 
@@ -176,7 +222,7 @@ python -m tests.test_error_handling
 | Phase 2 | Logging and Error Handling | Completed |
 | Phase 3 | Advanced System Monitoring and Health Checks | Completed |
 | Phase 4 | Automated Monitoring and Alerts | Completed |
-| Phase 5 | Reporting and Visualization | Planned |
+| Phase 5 | Database Integration, SQL Reporting, and Visualization | In Progress |
 | Phase 6 | Documentation and Portfolio Preparation | Planned |
 
 ## Project Goals
@@ -186,13 +232,17 @@ Through ITOps360, I aim to gain practical experience with:
 - Python scripting and modular programming.
 - Operating system resource monitoring.
 - IT operations and system health management.
+- Automation and scheduled monitoring.
 - Application logging and error handling.
+- SQLite database management and SQL queries.
 - Automated testing and troubleshooting.
 - Version control using Git and GitHub.
-- Building and documenting a real-world IT portfolio project.
+- Building and documenting a practical IT portfolio project.
 
 ## Project Status
 
-Phases 1–4 have been implemented and tested, covering system monitoring, health assessment, logging, error handling, automated monitoring, and health status change alerts.
+Phases 1–4 have been implemented and tested. SQLite database integration has also been implemented, including automated storage of system metrics and alert history.
 
-The project will continue with reporting, visualization, and portfolio documentation in the upcoming phases.
+The project is currently progressing through Phase 5, focusing on SQL reporting, data analysis, and visualization.
+
+Future development will focus on improving reporting capabilities and preparing the project for portfolio presentation.

@@ -32,7 +32,7 @@ def run_monitoring(interval=60):
             current_status = health["overall_status"]
 
             # Save current system metrics to SQLite
-            save_system_metrics(health)
+            metric_id = save_system_metrics(health)
 
             logger.info(
                 "System health: CPU=%s%%, Memory=%s%%, Disk=%s%%, Overall=%s",
@@ -59,7 +59,8 @@ def run_monitoring(interval=60):
                     save_alert(
                         previous_status,
                         current_status,
-                        message
+                        message,
+                        metric_id
                     )
 
             previous_status = current_status

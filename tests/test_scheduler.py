@@ -45,6 +45,7 @@ class TestScheduler(unittest.TestCase):
         ]
 
         mock_check_health.return_value = True
+        mock_save_metrics.return_value = 7
         mock_sleep.side_effect = [None, KeyboardInterrupt]
 
         run_monitoring(interval=5)
@@ -62,7 +63,8 @@ class TestScheduler(unittest.TestCase):
         mock_save_alert.assert_called_once_with(
             "Healthy",
             "Warning",
-            "System health changed from Healthy to Warning."
+            "System health changed from Healthy to Warning.",
+            7
         )
 
         logger.info.assert_any_call(

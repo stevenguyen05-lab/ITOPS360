@@ -60,7 +60,15 @@ def initialize_database():
                 message TEXT NOT NULL
             )
         """)
+        # Add metric_id to alerts table if it does not exist
+        cursor.execute("PRAGMA table_info(alerts)")
+        columns = [column["name"] for column in cursor.fetchall()]
 
+        if "metric_id" not in columns:
+            cursor.execute("""
+                ALTER TABLE alerts
+                ADD COLUMN metric_id INTEGER REFERENCES system_metrics(id)
+            """)
         connection.commit()
 
     finally:
@@ -128,9 +136,9 @@ def get_recent_metrics(limit=10):
         connection.close()
 
 
-def save_alert(previous_status, current_status, message):
+def save_alert(previous_status, current_status, message, metric_id=None):
     """
-    Save a health status change alert to the database.
+    Save a health status change alert to the SQLite database.
     """
 
     timestamp = datetime.now().isoformat(timespec="seconds")
@@ -145,14 +153,16 @@ def save_alert(previous_status, current_status, message):
                 timestamp,
                 previous_status,
                 current_status,
-                message
+                message,
+                metric_id
             )
-            VALUES (?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?)
         """, (
             timestamp,
             previous_status,
             current_status,
-            message
+            message,
+            metric_id
         ))
 
         connection.commit()

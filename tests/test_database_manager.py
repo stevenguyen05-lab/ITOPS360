@@ -58,6 +58,29 @@ class TestDatabaseManager(unittest.TestCase):
 
         self.assertIn("system_metrics", table_names)
         self.assertIn("alerts", table_names)
+        columns = connection.execute(
+            "PRAGMA table_info(alerts)"
+        ).fetchall()
+
+        column_names = [column["name"] for column in columns]
+
+        self.assertIn("metric_id", column_names)
+
+        connection.close()
+
+    def test_initialize_database_is_idempotent(self):
+        database_manager.initialize_database()
+        database_manager.initialize_database()
+
+        connection = database_manager.get_database_connection()
+
+        columns = connection.execute(
+            "PRAGMA table_info(alerts)"
+        ).fetchall()
+
+        column_names = [column["name"] for column in columns]
+
+        self.assertEqual(column_names.count("metric_id"), 1)
 
         connection.close()
 
@@ -92,6 +115,29 @@ class TestDatabaseManager(unittest.TestCase):
         self.assertEqual(alerts[0]["previous_status"], "Healthy")
         self.assertEqual(alerts[0]["current_status"], "Warning")
         self.assertEqual(alerts[0]["message"], "Test warning alert.")
+        self.assertIsNone(alerts[0]["metric_id"])
+
+    def test_save_alert_with_metric_id(self):
+        health_data = {
+            "cpu": {"usage": 90.0},
+            "memory": {"usage": 70.0},
+            "disk": {"usage": 60.0},
+            "overall_status": "Critical"
+        }
+
+        metric_id = database_manager.save_system_metrics(health_data)
+
+        alert_id = database_manager.save_alert(
+            "Healthy",
+            "Critical",
+            "Test critical alert.",
+            metric_id
+        )
+
+        alerts = database_manager.get_alert_history()
+
+        self.assertEqual(alert_id, 1)
+        self.assertEqual(alerts[0]["metric_id"], metric_id)
 
     def test_get_recent_metrics_limit(self):
         for usage in [30.0, 40.0, 50.0]:

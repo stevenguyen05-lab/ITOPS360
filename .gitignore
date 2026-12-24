@@ -232,3 +232,11 @@ data/*.db
 data/*.db-journal
 data/*.db-wal
 data/*.db-shm
+# macOS system files
+.DS_Store
+
+# Local database backup archives
+data/*.db.zip
+
+# Local temporary test files
+tests/*.save

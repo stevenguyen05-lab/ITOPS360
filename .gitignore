@@ -227,3 +227,8 @@ logs/
 
 # Local backup files
 src/monitoring/system_monitor_backup.py
+# Local SQLite database
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm

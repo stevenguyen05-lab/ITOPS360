@@ -1,14 +1,32 @@
 # ITOps360 – IT Operations Monitoring System
 
-A Python-based IT Operations Monitoring System designed to collect system performance metrics, evaluate system health, log operational events, detect health status changes, and store monitoring data in a local SQLite database.
+A Python-based IT Operations Monitoring System that collects system performance metrics, evaluates system health, logs operational events, detects health status changes, and stores historical monitoring data in a local SQLite database.
 
-ITOps360 is a hands-on portfolio project developed to build practical experience in Python programming, system monitoring, automation, database management, SQL, testing, and IT operations.
+ITOps360 is a hands-on portfolio project focused on building practical skills in Python programming, system monitoring, automation, database management, SQL reporting, data visualization, and IT operations.
 
 ## Project Overview
 
 ITOps360 provides a modular approach to monitoring essential system resources, including CPU, memory, disk, and network activity.
 
-The system evaluates resource utilization, assigns health statuses, records operational events, and periodically collects monitoring metrics. It also stores historical system metrics and alert records in an SQLite database for future reporting and analysis.
+The system evaluates resource utilization, assigns health statuses, records operational events, and periodically collects monitoring metrics. Historical system metrics and alert records are stored in an SQLite database for reporting and analysis.
+
+The project also includes SQL-based reporting functions and Matplotlib visualizations to analyze historical monitoring data.
+
+## System Monitoring Visualizations
+
+The following charts are generated from monitoring data stored in the SQLite database.
+
+### CPU Usage
+![CPU Usage](reports/charts/cpu_usage.png)
+
+### Memory Usage
+![Memory Usage](reports/charts/memory_usage.png)
+
+### Disk Usage
+![Disk Usage](reports/charts/disk_usage.png)
+
+### Alert Frequency
+![Alert Frequency](reports/charts/alert_frequency.png)
 
 ## Features
 
@@ -71,16 +89,38 @@ Health status thresholds:
 - Store CPU, memory, and disk metrics.
 - Record overall system health status.
 - Store alert history and health status changes.
+- Associate alert records with system metric records using a foreign key.
+- Enforce SQLite foreign key constraints.
 - Retrieve recent monitoring metrics and alert records.
 - Use parameterized SQL queries for database operations.
+
+### 10. SQL Reporting and Data Analysis
+- Generate overall system performance reports.
+- Calculate average and maximum CPU, memory, and disk utilization.
+- Generate daily monitoring summaries.
+- Analyze daily average resource utilization.
+- Report alert frequency by date.
+- Analyze alert distribution by health status.
+
+Reporting functions are implemented in `src/database/reporting.py`.
+
+### 11. Data Visualization
+- Generate CPU utilization charts.
+- Generate memory utilization charts.
+- Generate disk utilization charts.
+- Generate alert frequency charts.
+- Save generated charts as PNG files in `reports/charts/`.
+
+Visualization functions are implemented in `src/visualization/system_charts.py`.
 
 ## Technologies Used
 
 - **Python** – Core programming language.
 - **psutil** – System and process monitoring.
 - **SQLite** – Local database for monitoring metrics and alerts.
-- **SQL** – Database queries and data analysis.
+- **SQL** – Database queries, reporting, and data analysis.
 - **sqlite3** – Python interface for SQLite.
+- **Matplotlib** – Data visualization and chart generation.
 - **logging** – Application logging and error tracking.
 - **unittest** – Automated testing.
 - **unittest.mock** – Mock dependencies during testing.
@@ -108,9 +148,14 @@ ITOPS360/
 │   │   ├── scheduler.py
 │   │   └── alert_manager.py
 │   │
-│   └── database/
+│   ├── database/
+│   │   ├── __init__.py
+│   │   ├── database_manager.py
+│   │   └── reporting.py
+│   │
+│   └── visualization/
 │       ├── __init__.py
-│       └── database_manager.py
+│       └── system_charts.py
 │
 ├── tests/
 │   ├── test_logger.py
@@ -121,11 +166,19 @@ ITOPS360/
 │   ├── test_network_monitor.py
 │   ├── test_alert_manager.py
 │   ├── test_scheduler.py
-│   └── test_database_manager.py
+│   ├── test_database_manager.py
+│   ├── test_reporting.py
+│   └── test_visualization.py
 │
 ├── data/                 # Local SQLite database (not committed)
 ├── logs/                 # Application logs (not committed)
-├── docs/
+├── reports/
+│   └── charts/
+│       ├── alert_frequency.png
+│       ├── cpu_usage.png
+│       ├── disk_usage.png
+│       └── memory_usage.png
+│
 ├── .gitignore
 └── README.md
 ```
@@ -156,7 +209,7 @@ source .venv/bin/activate
 ### 4. Install Dependencies
 
 ```bash
-pip install psutil
+python -m pip install psutil matplotlib
 ```
 
 ### 5. Run System Monitoring
@@ -180,8 +233,10 @@ The SQLite database is initialized automatically when the scheduler starts.
 Run the complete test suite:
 
 ```bash
-python -m unittest discover -s tests -p "test_*.py" -v
+python -m unittest discover -s tests -v
 ```
+
+The project currently includes 30 automated tests covering alert management, database operations, reporting, scheduling, and visualization.
 
 ## Database and Data Storage
 
@@ -193,26 +248,68 @@ ITOps360 uses SQLite to store monitoring information locally.
 data/itops360.db
 ```
 
-The database contains two primary tables:
+The database contains two primary tables.
 
 **system_metrics**
-- `id`
-- `timestamp`
-- `cpu_usage`
-- `memory_usage`
-- `disk_usage`
-- `overall_status`
+- `id` – Primary key.
+- `timestamp` – Monitoring record timestamp.
+- `cpu_usage` – CPU utilization percentage.
+- `memory_usage` – Memory utilization percentage.
+- `disk_usage` – Disk utilization percentage.
+- `overall_status` – Overall system health status.
 
 **alerts**
-- `id`
-- `timestamp`
-- `previous_status`
-- `current_status`
-- `message`
+- `id` – Primary key.
+- `timestamp` – Alert timestamp.
+- `previous_status` – Previous system health status.
+- `current_status` – New system health status.
+- `message` – Alert description.
+- `metric_id` – Foreign key referencing `system_metrics.id`.
 
-The database supports historical monitoring queries and provides a foundation for future reporting and visualization.
+The `metric_id` relationship connects an alert to the monitoring metric record associated with that health status change.
+
+The database supports historical monitoring queries, alert history analysis, and SQL-based reporting.
 
 The SQLite database and application logs are excluded from Git tracking to avoid committing local runtime data.
+
+## SQL Reporting
+
+The reporting module is located at:
+
+```text
+src/database/reporting.py
+```
+
+It provides five reporting functions:
+
+| Function | Description |
+|---|---|
+| `get_system_performance_report()` | Calculates overall system performance statistics. |
+| `get_daily_monitoring_report()` | Summarizes monitoring records by date. |
+| `get_alert_frequency_report()` | Counts alerts by date. |
+| `get_alert_status_report()` | Analyzes alert counts by health status. |
+| `get_daily_average_report()` | Calculates daily average resource utilization. |
+
+These functions use SQL aggregation and database queries to analyze historical monitoring records.
+
+## Data Visualization
+
+The visualization module is located at:
+
+```text
+src/visualization/system_charts.py
+```
+
+It generates four charts using Matplotlib:
+
+| Chart | Output |
+|---|---|
+| CPU Usage | `reports/charts/cpu_usage.png` |
+| Memory Usage | `reports/charts/memory_usage.png` |
+| Disk Usage | `reports/charts/disk_usage.png` |
+| Alert Frequency | `reports/charts/alert_frequency.png` |
+
+Generated charts are stored locally in the `reports/charts/` directory and are included in the GitHub repository.
 
 ## Development Roadmap
 
@@ -222,8 +319,8 @@ The SQLite database and application logs are excluded from Git tracking to avoid
 | Phase 2 | Logging and Error Handling | Completed |
 | Phase 3 | Advanced System Monitoring and Health Checks | Completed |
 | Phase 4 | Automated Monitoring and Alerts | Completed |
-| Phase 5 | Database Integration, SQL Reporting, and Visualization | In Progress |
-| Phase 6 | Documentation and Portfolio Preparation | Planned |
+| Phase 5 | Database Integration, SQL Reporting, and Visualization | Completed |
+| Phase 6 | Documentation and Portfolio Preparation | In Progress |
 
 ## Project Goals
 
@@ -235,14 +332,18 @@ Through ITOps360, I aim to gain practical experience with:
 - Automation and scheduled monitoring.
 - Application logging and error handling.
 - SQLite database management and SQL queries.
+- SQL reporting and data analysis.
+- Data visualization using Matplotlib.
 - Automated testing and troubleshooting.
 - Version control using Git and GitHub.
 - Building and documenting a practical IT portfolio project.
 
 ## Project Status
 
-Phases 1–4 have been implemented and tested. SQLite database integration has also been implemented, including automated storage of system metrics and alert history.
+Phases 1–5 have been implemented and tested.
 
-The project is currently progressing through Phase 5, focusing on SQL reporting, data analysis, and visualization.
+The project currently includes system resource monitoring, automated health checks, logging, alert management, SQLite database integration, SQL reporting, and Matplotlib visualizations.
 
-Future development will focus on improving reporting capabilities and preparing the project for portfolio presentation.
+The complete automated test suite currently contains 30 passing tests.
+
+Phase 6 is focused on improving project documentation and preparing ITOps360 for professional portfolio presentation.

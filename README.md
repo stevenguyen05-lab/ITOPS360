@@ -1,8 +1,8 @@
 # ITOps360 – IT Operations Monitoring System
 
-A Python-based IT Operations Monitoring System that collects system performance metrics, evaluates system health, logs operational events, detects health status changes, and stores historical monitoring data in a local SQLite database.
+A Python-based IT Operations Monitoring System built with Python and psutil to monitor CPU, memory, disk, and network metrics, automate system health checks and alerts, store historical data in SQLite, generate SQL reports, and visualize performance using Matplotlib.
 
-ITOps360 is a hands-on portfolio project focused on building practical skills in Python programming, system monitoring, automation, database management, SQL reporting, data visualization, and IT operations.
+ITOps360 is a hands-on portfolio project focused on developing practical skills in Python programming, system monitoring, automation, database management, SQL reporting, data visualization, and IT operations.
 
 ## Project Overview
 

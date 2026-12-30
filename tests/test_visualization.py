@@ -127,5 +127,41 @@ class TestVisualization(unittest.TestCase):
         self.assertIsNone(generated_file)
 
 
+    def test_generate_alert_status_distribution_chart(self):
+
+        database_manager.save_alert(
+            "Healthy",
+            "Warning",
+            "Memory usage reached Warning status."
+        )
+
+        database_manager.save_alert(
+            "Warning",
+            "Critical",
+            "CPU usage reached Critical status."
+        )
+
+        generated_file = (
+            system_charts.generate_alert_status_distribution_chart()
+        )
+
+        self.assertIsNotNone(generated_file)
+
+        self.assertEqual(
+            generated_file.name,
+            "alert_status_distribution.png"
+        )
+
+        self.assertTrue(generated_file.exists())
+
+    def test_generate_alert_status_distribution_chart_empty_database(self):
+
+        generated_file = (
+            system_charts.generate_alert_status_distribution_chart()
+        )
+
+        self.assertIsNone(generated_file)
+
+
 if __name__ == "__main__":
     unittest.main()

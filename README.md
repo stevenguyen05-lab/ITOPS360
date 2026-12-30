@@ -12,21 +12,30 @@ The system evaluates resource utilization, assigns health statuses, records oper
 
 The project also includes SQL-based reporting functions and Matplotlib visualizations to analyze historical monitoring data.
 
+
 ## System Monitoring Visualizations
 
 The following charts are generated from monitoring data stored in the SQLite database.
 
 ### CPU Usage
+
 ![CPU Usage](reports/charts/cpu_usage.png)
 
 ### Memory Usage
+
 ![Memory Usage](reports/charts/memory_usage.png)
 
 ### Disk Usage
+
 ![Disk Usage](reports/charts/disk_usage.png)
 
-### Alert Frequency
-![Alert Frequency](reports/charts/alert_frequency.png)
+### Daily Alert Frequency
+
+![Daily Alert Frequency](reports/charts/alert_frequency.png)
+
+### Alert Status Distribution
+
+![Alert Status Distribution](reports/charts/alert_status_distribution.png)
 
 ## Features
 
@@ -105,10 +114,12 @@ Health status thresholds:
 Reporting functions are implemented in `src/database/reporting.py`.
 
 ### 11. Data Visualization
+
 - Generate CPU utilization charts.
 - Generate memory utilization charts.
 - Generate disk utilization charts.
-- Generate alert frequency charts.
+- Generate daily alert frequency charts.
+- Generate alert status distribution charts.
 - Save generated charts as PNG files in `reports/charts/`.
 
 Visualization functions are implemented in `src/visualization/system_charts.py`.
@@ -175,6 +186,7 @@ ITOPS360/
 ├── reports/
 │   └── charts/
 │       ├── alert_frequency.png
+│       ├── alert_status_distribution.png
 │       ├── cpu_usage.png
 │       ├── disk_usage.png
 │       └── memory_usage.png
@@ -236,7 +248,8 @@ Run the complete test suite:
 python -m unittest discover -s tests -v
 ```
 
-The project currently includes 30 automated tests covering alert management, database operations, reporting, scheduling, and visualization.
+The project currently includes 32 automated tests covering alert management, database operations, reporting, scheduling, and visualization.
+
 
 ## Database and Data Storage
 
@@ -300,14 +313,15 @@ The visualization module is located at:
 src/visualization/system_charts.py
 ```
 
-It generates four charts using Matplotlib:
+It generates five charts using Matplotlib:
 
 | Chart | Output |
 |---|---|
 | CPU Usage | `reports/charts/cpu_usage.png` |
 | Memory Usage | `reports/charts/memory_usage.png` |
 | Disk Usage | `reports/charts/disk_usage.png` |
-| Alert Frequency | `reports/charts/alert_frequency.png` |
+| Daily Alert Frequency | `reports/charts/alert_frequency.png` |
+| Alert Status Distribution | `reports/charts/alert_status_distribution.png` |
 
 Generated charts are stored locally in the `reports/charts/` directory and are included in the GitHub repository.
 
@@ -344,6 +358,6 @@ Phases 1–5 have been implemented and tested.
 
 The project currently includes system resource monitoring, automated health checks, logging, alert management, SQLite database integration, SQL reporting, and Matplotlib visualizations.
 
-The complete automated test suite currently contains 30 passing tests.
+The complete automated test suite currently contains 32 passing tests.
 
 Phase 6 is focused on improving project documentation and preparing ITOps360 for professional portfolio presentation.

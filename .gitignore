@@ -240,3 +240,7 @@ data/*.db.zip
 
 # Local temporary test files
 tests/*.save
+
+# Local AI agent skills
+/.agents/
+/.claude/

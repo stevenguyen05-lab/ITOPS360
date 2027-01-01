@@ -13,6 +13,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# --------------------------------------------------
+# SHARED DASHBOARD THEME
+# --------------------------------------------------
+
+from dashboard.theme import apply_dashboard_theme
 
 # --------------------------------------------------
 # APPLICATION CONFIGURATION IMPORTS
@@ -92,106 +97,10 @@ except Exception as error:
     st.stop()
 
 # --------------------------------------------------
-# THEME CONFIGURATION
+# SHARED DASHBOARD STYLING
 # --------------------------------------------------
 
-selected_theme = st.session_state.get("theme", "Dark")
-
-if selected_theme == "Dark":
-    background_color = "#0E1117"
-    sidebar_color = "#111827"
-    card_color = "#1F2937"
-    text_color = "#F9FAFB"
-    secondary_text_color = "#D1D5DB"
-    subtitle_color = "#9CA3AF"
-    border_color = "#374151"
-else:
-    background_color = "#F8FAFC"
-    sidebar_color = "#E2E8F0"
-    card_color = "#FFFFFF"
-    text_color = "#1E293B"
-    secondary_text_color = "#475569"
-    subtitle_color = "#64748B"
-    border_color = "#CBD5E1"
-
-# --------------------------------------------------
-# CUSTOM CSS
-# --------------------------------------------------
-
-st.markdown(f"""
-<style>
-
-    /* Main application background */
-    .stApp {{
-        background-color: {background_color};
-        color: {text_color};
-    }}
-
-    /* Main content spacing */
-    .block-container {{
-        padding-top: 4rem;
-        padding-bottom: 2rem;
-    }}
-
-    /* Global text colors */
-    h1, h2, h3, h4, h5, h6 {{
-        color: {text_color} !important;
-    }}
-
-    p, span, label, li {{
-        color: {secondary_text_color};
-    }}
-
-    /* Dashboard subtitle */
-    .dashboard-subtitle {{
-        color: {subtitle_color} !important;
-        font-size: 14px;
-    }}
-
-    /* System health colors */
-    .status-healthy {{
-        color: #22C55E !important;
-        font-weight: bold;
-    }}
-
-    .status-warning {{
-        color: #FBBF24 !important;
-        font-weight: bold;
-    }}
-
-    .status-critical {{
-        color: #F87171 !important;
-        font-weight: bold;
-    }}
-
-    /* Metric cards */
-    [data-testid="stMetric"] {{
-        background-color: {card_color};
-        padding: 18px;
-        border-radius: 10px;
-        border: 1px solid {border_color};
-    }}
-
-    [data-testid="stMetricLabel"] {{
-        color: {secondary_text_color} !important;
-    }}
-
-    [data-testid="stMetricValue"] {{
-        color: {text_color} !important;
-    }}
-
-    /* Sidebar */
-    [data-testid="stSidebar"] {{
-        background-color: {sidebar_color};
-    }}
-
-    /* Dividers */
-    hr {{
-        border-color: {border_color};
-    }}
-
-</style>
-""", unsafe_allow_html=True)
+apply_dashboard_theme()
 
 
 # --------------------------------------------------
@@ -275,22 +184,14 @@ with st.sidebar:
     st.divider()
 
     # --------------------------------------------------
-    # THEME SETTINGS
+    # NATIVE THEME SETTINGS
     # --------------------------------------------------
 
     st.markdown("### Appearance")
 
-    if "theme" not in st.session_state:
-        st.session_state.theme = "Dark"
-
-    selected_theme = st.radio(
-        "Choose Dashboard Theme",
-        options=["Dark", "Light"],
-        format_func=lambda theme: (
-            "🌙 Dark Mode" if theme == "Dark"
-            else "☀️ Light Mode"
-        ),
-        key="theme"
+    st.caption(
+        "Change the dashboard theme using "
+        "⋮ → Settings → Theme."
     )
 
     st.divider()

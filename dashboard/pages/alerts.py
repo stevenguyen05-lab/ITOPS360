@@ -14,6 +14,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# --------------------------------------------------
+# SHARED DASHBOARD THEME
+# --------------------------------------------------
+
+from dashboard.theme import get_status_colors
 
 # --------------------------------------------------
 # DATABASE AND REPORTING IMPORTS
@@ -50,77 +55,14 @@ def load_alert_data():
     )
 
 # --------------------------------------------------
-# THEME CONFIGURATION
+# ALERT STATUS COLORS
 # --------------------------------------------------
 
-selected_theme = st.session_state.get("theme", "Dark")
+status_colors = get_status_colors()
 
-if selected_theme == "Dark":
-
-    background_color = "#0E1117"
-    sidebar_color = "#111827"
-    card_color = "#1F2937"
-
-    text_color = "#F9FAFB"
-    secondary_text_color = "#D1D5DB"
-    border_color = "#374151"
-
-else:
-
-    background_color = "#F8FAFC"
-    sidebar_color = "#E2E8F0"
-    card_color = "#FFFFFF"
-
-    text_color = "#1E293B"
-    secondary_text_color = "#475569"
-    border_color = "#CBD5E1"
-
-
-warning_color = "#F59E0B"
-critical_color = "#EF4444"
-success_color = "#10B981"
-
-
-# --------------------------------------------------
-# CUSTOM CSS
-# --------------------------------------------------
-
-st.markdown(
-    f"""
-    <style>
-
-    .stApp {{
-        background-color: {background_color};
-        color: {text_color};
-    }}
-
-    h1, h2, h3, h4 {{
-        color: {text_color};
-    }}
-
-    p, span, label {{
-        color: {secondary_text_color};
-    }}
-
-    [data-testid="stSidebar"] {{
-        background-color: {sidebar_color};
-    }}
-
-    [data-testid="stMetric"] {{
-        background-color: {card_color};
-        border: 1px solid {border_color};
-        padding: 18px;
-        border-radius: 12px;
-    }}
-
-    hr {{
-        border-color: {border_color};
-    }}
-
-    </style>
-    """,
-    unsafe_allow_html=True
-)
+warning_color = status_colors["Warning"]
+critical_color = status_colors["Critical"]
+success_color = status_colors["Healthy"]
 
 
 # --------------------------------------------------

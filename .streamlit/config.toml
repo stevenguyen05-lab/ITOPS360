@@ -1,0 +1,99 @@
+# ==================================================
+# ITOPS360 - NATIVE STREAMLIT THEME CONFIGURATION
+# ==================================================
+
+# --------------------------------------------------
+# LIGHT MODE
+# --------------------------------------------------
+
+[theme.light]
+
+primaryColor = "#0284C7"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1E293B"
+borderColor = "#CBD5E1"
+dataframeHeaderBackgroundColor = "#E2E8F0"
+
+chartCategoricalColors = [
+    "#0284C7",
+    "#7C3AED",
+    "#059669",
+    "#D97706",
+    "#DC2626",
+    "#0891B2"
+]
+
+chartSequentialColors = [
+    "#F0F9FF",
+    "#E0F2FE",
+    "#BAE6FD",
+    "#7DD3FC",
+    "#38BDF8",
+    "#0EA5E9",
+    "#0284C7",
+    "#0369A1",
+    "#075985",
+    "#0C4A6E"
+]
+
+# --------------------------------------------------
+# LIGHT MODE SIDEBAR
+# --------------------------------------------------
+
+[theme.light.sidebar]
+
+primaryColor = "#0284C7"
+backgroundColor = "#E2E8F0"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1E293B"
+borderColor = "#CBD5E1"
+dataframeHeaderBackgroundColor = "#CBD5E1"
+
+# --------------------------------------------------
+# DARK MODE
+# --------------------------------------------------
+
+[theme.dark]
+
+primaryColor = "#38BDF8"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#1F2937"
+textColor = "#F9FAFB"
+borderColor = "#374151"
+dataframeHeaderBackgroundColor = "#1F2937"
+
+chartCategoricalColors = [
+    "#38BDF8",
+    "#A78BFA",
+    "#34D399",
+    "#FBBF24",
+    "#F87171",
+    "#22D3EE"
+]
+
+chartSequentialColors = [
+    "#0C4A6E",
+    "#075985",
+    "#0369A1",
+    "#0284C7",
+    "#0EA5E9",
+    "#38BDF8",
+    "#7DD3FC",
+    "#BAE6FD",
+    "#E0F2FE",
+    "#F0F9FF"
+]
+
+# --------------------------------------------------
+# DARK MODE SIDEBAR
+# --------------------------------------------------
+
+[theme.dark.sidebar]
+
+primaryColor = "#38BDF8"
+backgroundColor = "#111827"
+secondaryBackgroundColor = "#1F2937"
+textColor = "#F9FAFB"
+borderColor = "#374151"
+dataframeHeaderBackgroundColor = "#374151"

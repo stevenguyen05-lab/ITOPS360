@@ -17,6 +17,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# --------------------------------------------------
+# SHARED DASHBOARD THEME
+# --------------------------------------------------
+
+from dashboard.theme import get_performance_chart_colors
 
 # --------------------------------------------------
 # IMPORT DATABASE FUNCTIONS
@@ -30,76 +35,15 @@ from src.database.reporting import (
 )
 
 # --------------------------------------------------
-# THEME CONFIGURATION
+# SHARED DASHBOARD STYLING
 # --------------------------------------------------
 
-selected_theme = st.session_state.get("theme", "Dark")
 
-if selected_theme == "Dark":
-    background_color = "#0E1117"
-    sidebar_color = "#111827"
-    card_color = "#1F2937"
-    text_color = "#F9FAFB"
-    secondary_text_color = "#D1D5DB"
-    border_color = "#374151"
+# --------------------------------------------------
+# PERFORMANCE CHART COLORS
+# --------------------------------------------------
 
-    cpu_color = "#38BDF8"
-    memory_color = "#A78BFA"
-    disk_color = "#34D399"
-
-else:
-    background_color = "#F8FAFC"
-    sidebar_color = "#E2E8F0"
-    card_color = "#FFFFFF"
-    text_color = "#1E293B"
-    secondary_text_color = "#475569"
-    border_color = "#CBD5E1"
-
-    cpu_color = "#0284C7"
-    memory_color = "#7C3AED"
-    disk_color = "#059669"
-
-st.markdown(f"""
-<style>
-
-    .stApp {{
-        background-color: {background_color};
-        color: {text_color};
-    }}
-
-    h1, h2, h3, h4, h5, h6 {{
-        color: {text_color} !important;
-    }}
-
-    p, span, label {{
-        color: {secondary_text_color};
-    }}
-
-    [data-testid="stMetric"] {{
-        background-color: {card_color};
-        padding: 18px;
-        border-radius: 10px;
-        border: 1px solid {border_color};
-    }}
-
-    [data-testid="stMetricLabel"] {{
-        color: {secondary_text_color} !important;
-    }}
-
-    [data-testid="stMetricValue"] {{
-        color: {text_color} !important;
-    }}
-
-    [data-testid="stSidebar"] {{
-        background-color: {sidebar_color};
-    }}
-
-    hr {{
-        border-color: {border_color};
-    }}
-
-</style>
-""", unsafe_allow_html=True)
+cpu_color, memory_color, disk_color = get_performance_chart_colors()
 
 
 # --------------------------------------------------

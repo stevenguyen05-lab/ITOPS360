@@ -1,4 +1,4 @@
-
+import logging
 import sys
 from pathlib import Path
 
@@ -6,10 +6,26 @@ import pandas as pd
 import streamlit as st
 
 # Add the project root to Python's import path
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 if str(PROJECT_ROOT) not in sys.path:
+
     sys.path.insert(0, str(PROJECT_ROOT))
+
+
+# --------------------------------------------------
+# APPLICATION CONFIGURATION IMPORTS
+# --------------------------------------------------
+
+from src.config import (
+    is_demo_mode,
+    get_database_path
+)
+
+from src.database.demo_data import (
+    initialize_demo_database
+)
 
 # Import existing database functions
 from src.database.database_manager import (
@@ -34,6 +50,46 @@ st.set_page_config(
     page_icon="🖥️",
     layout="wide"
 )
+
+# --------------------------------------------------
+# APPLICATION INITIALIZATION
+# --------------------------------------------------
+
+logger = logging.getLogger(__name__)
+
+demo_mode = None
+
+try:
+
+    demo_mode = is_demo_mode()
+
+    if demo_mode:
+
+        initialize_demo_database(
+            get_database_path()
+        )
+
+except Exception as error:
+
+    logger.exception(
+        "ITOps360 application initialization failed."
+    )
+
+    st.error(
+        "ITOps360 application initialization failed."
+    )
+
+    if demo_mode is False:
+
+        st.caption(str(error))
+
+    else:
+
+        st.caption(
+            "Please contact the application administrator."
+        )
+
+    st.stop()
 
 # --------------------------------------------------
 # THEME CONFIGURATION
@@ -73,7 +129,7 @@ st.markdown(f"""
 
     /* Main content spacing */
     .block-container {{
-        padding-top: 2rem;
+        padding-top: 4rem;
         padding-bottom: 2rem;
     }}
 
@@ -198,6 +254,24 @@ with st.sidebar:
     st.title("🖥️ ITOps360")
     st.caption("IT Operations Monitoring System")
 
+    # --------------------------------------------------
+    # APPLICATION MODE INDICATOR
+    # --------------------------------------------------
+
+    if demo_mode:
+
+        st.info(
+            "🌐 Demo Mode\n\n"
+            "Using synthetic monitoring data."
+        )
+
+    else:
+
+        st.success(
+            "💻 Local Mode\n\n"
+            "Using local monitoring data."
+        )
+
     st.divider()
 
     # --------------------------------------------------
@@ -244,10 +318,22 @@ def render_system_overview():
 
     st.title("System Overview")
 
+    if demo_mode:
+
+        subtitle = (
+            "Interactive IT infrastructure monitoring "
+            "demonstration using synthetic data."
+        )
+
+    else:
+
+        subtitle = (
+            "Real-time IT infrastructure monitoring "
+            "and system performance analytics."
+        )
+
     st.markdown(
-        '<p class="dashboard-subtitle">'
-        'Real-time IT infrastructure monitoring and system health overview'
-        '</p>',
+        f'<p class="dashboard-subtitle">{subtitle}</p>',
         unsafe_allow_html=True
     )
 
@@ -413,10 +499,20 @@ def render_system_overview():
 
     else:
 
-        st.warning(
-            "No monitoring data found. "
-            "Start the existing monitoring scheduler to collect metrics."
-        )
+        if demo_mode:
+
+            st.warning(
+                "No demonstration data available. "
+                "Please contact the application administrator."
+            )
+
+        else:
+
+            st.warning(
+                "No monitoring data found. "
+                "Start the existing monitoring scheduler "
+                "to collect metrics."
+            )
 
     # --------------------------------------------------
     # ALERT SUMMARY

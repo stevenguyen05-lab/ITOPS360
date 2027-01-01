@@ -1,6 +1,8 @@
 
 import time
 
+from src.config import is_monitoring_enabled
+
 from src.monitoring.health_check import get_system_health
 from src.monitoring.logger import setup_logger
 from src.automation.alert_manager import check_health_change
@@ -12,9 +14,23 @@ from src.database.database_manager import (
 
 
 def run_monitoring(interval=60):
+
     """
     Run system health monitoring continuously at a fixed interval.
     """
+
+    # --------------------------------------------------
+    # APPLICATION MODE PROTECTION
+    # --------------------------------------------------
+
+    if not is_monitoring_enabled():
+
+        print(
+            "Monitoring scheduler is disabled in Demo Mode. "
+            "Synthetic monitoring data will remain unchanged."
+        )
+
+        return
 
     logger = setup_logger()
     # Initialize SQLite database and tables

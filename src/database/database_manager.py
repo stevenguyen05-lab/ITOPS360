@@ -5,6 +5,10 @@ from datetime import datetime
 
 from pathlib import Path
 
+from src.config import (
+    is_demo_mode,
+    get_database_path
+)
 
 # Find the project root directory
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -15,15 +19,34 @@ DATABASE_FILE = DATABASE_DIR / "itops360.db"
 
 
 def get_database_connection():
+
     """
-    Create and return a connection to the SQLite database.
+    Create and return a connection to the SQLite database
+    selected by the active application mode.
     """
 
-    DATABASE_DIR.mkdir(exist_ok=True)
+    if is_demo_mode():
 
-    connection = sqlite3.connect(DATABASE_FILE)
+        database_path = get_database_path()
 
-    # Enable foreign key enforcement for this connection
+        database_directory = database_path.parent
+
+    else:
+
+        database_path = DATABASE_FILE
+
+        database_directory = DATABASE_DIR
+
+    database_directory.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    connection = sqlite3.connect(
+        database_path,
+        timeout=30
+    )
+
     connection.execute("PRAGMA foreign_keys = ON")
 
     connection.row_factory = sqlite3.Row

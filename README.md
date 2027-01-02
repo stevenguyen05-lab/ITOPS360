@@ -1,163 +1,596 @@
+
 # ITOps360 – IT Operations Monitoring System
+
 [![ITOps360 Automated Tests](https://github.com/stevenguyen05-lab/ITOPS360/actions/workflows/python-tests.yml/badge.svg?branch=main)](https://github.com/stevenguyen05-lab/ITOPS360/actions/workflows/python-tests.yml)
+[![Streamlit Live Demo](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?logo=streamlit&logoColor=white)](https://itops360.streamlit.app/)
 
-ITOps360 is a Python-based IT Operations Monitoring System that monitors system resources, automates health checks and alerts, stores historical monitoring data in SQLite, and provides SQL reporting, data visualization, and an interactive Streamlit dashboard.
+A Python-based IT Operations Monitoring and Analytics System integrating system resource monitoring, automation, relational databases, SQL analytics, interactive dashboards, automated testing, and cloud deployment.
 
-This hands-on portfolio project demonstrates practical skills in Python programming, IT operations, system monitoring, automation, database management, SQL analytics, dashboard development, automated testing, and continuous integration.
+## Live Demo
+
+**[Launch ITOps360 Live Demo](https://itops360.streamlit.app/)**
+
+Explore the interactive dashboard directly in your browser without installing Python or running a local monitoring scheduler.
+
+| Demo Highlight | Details |
+|---|---|
+| Monitoring Records | 720 synthetic records |
+| Alert Records | 241 synthetic records |
+| Monitoring Period | 30 days |
+| Sampling Frequency | 24 records per day |
+| Dashboard Pages | 4 interactive pages |
+| Operating Modes | Local and Demo |
+| Appearance Modes | Native Light and Dark themes |
+| Automated Tests | 48 unit tests |
+| Hosting Platform | Streamlit Community Cloud |
+
+The public application runs exclusively in Demo Mode using an isolated synthetic dataset. It does not collect visitors' system resource information or access the local monitoring database.
+
+> **Hosting Note:** Streamlit Community Cloud may place the application into a sleep state after inactivity. If prompted, wake the application and allow it to initialize.
+
+## Table of Contents
+
+- [Project Overview](#project-overview)
+- [Key Features](#key-features)
+- [Interactive Streamlit Dashboard](#interactive-streamlit-dashboard)
+- [System Architecture](#system-architecture)
+- [Technologies Used](#technologies-used)
+- [Application Operating Modes](#application-operating-modes)
+- [Quick Start](#quick-start)
+- [Database and SQL Analytics](#database-and-sql-analytics)
+- [System Monitoring Visualizations](#system-monitoring-visualizations)
+- [Automated Testing and CI](#automated-testing-and-ci)
+- [Cloud Deployment](#cloud-deployment)
+- [Project Structure](#project-structure)
+- [Technical Documentation](#technical-documentation)
+- [Development Roadmap and Status](#development-roadmap-and-status)
 
 ## Project Overview
 
-ITOps360 provides a modular approach to monitoring essential system resources, including CPU, memory, disk, and network activity.
+ITOps360 provides a modular approach to collecting, storing, analyzing, and visualizing system monitoring data.
 
-The system evaluates resource utilization, assigns health statuses, records operational events, and periodically collects monitoring metrics. Historical system metrics and alert records are stored in an SQLite database for reporting and analysis.
+The project addresses the need to transform raw system resource measurements into structured information that supports system health assessment, historical performance analysis, and operational reporting.
 
-SQL-based reporting functions and Matplotlib visualizations provide insights into historical system performance and alert activity.
+The application integrates four primary functional areas:
 
-An interactive multipage Streamlit dashboard allows users to explore system health, resource utilization, historical performance trends, alert history, and SQL-based reports through a centralized interface.
+- **IT Operations:** System resource monitoring, health assessment, logging, and automated alerts.
+- **Data Management:** SQLite database operations, relational data modeling, foreign key relationships, and isolated datasets.
+- **Business Analytics:** SQL aggregation, historical trend analysis, performance reporting, and data visualization.
+- **Software Engineering:** Modular Python development, automated testing, configuration management, continuous integration, and cloud deployment.
 
-The project also includes automated unit tests and a GitHub Actions continuous integration workflow to support code reliability and maintainability.
+Two isolated operating modes allow the application to support actual local monitoring and a publicly accessible synthetic demonstration while reusing shared database schemas, reporting functions, and dashboard components.
+
+ITOps360 is an educational portfolio project demonstrating practical technical implementation rather than a production-grade enterprise monitoring platform.
+
+## Key Features
+
+### System Monitoring and Health Assessment
+
+- Collect operating system, hostname, and platform information.
+- Monitor overall and per-core CPU utilization and CPU frequency.
+- Retrieve total and available memory and calculate memory utilization.
+- Retrieve total, used, and available disk space and monitor disk utilization.
+- Collect cumulative network bytes and packets sent and received using psutil.
+- Evaluate CPU, memory, and disk utilization to determine overall system health.
+
+Network monitoring collects cumulative I/O statistics rather than real-time network throughput. Network statistics are not included in the overall health classification.
+
+| Health Status | Resource Utilization |
+|---|---|
+| Healthy | Below 80% |
+| Warning | At least 80% but below 90% |
+| Critical | 90% or higher |
+
+### Automated Monitoring, Alerts, and Logging
+
+- Execute periodic monitoring cycles using configurable monitoring intervals.
+- Detect changes in overall system health.
+- Generate alerts for Warning, Critical, and Healthy recovery transitions.
+- Store monitoring metrics and alert history in SQLite.
+- Support INFO, WARNING, ERROR, and CRITICAL logging.
+- Record application events and errors in `logs/itops360.log`.
+- Handle keyboard interruption and stop the monitoring scheduler gracefully.
+
+### Database Management and SQL Analytics
+
+- Maintain separate SQLite databases for Local and Demo modes.
+- Initialize database schemas and enforce foreign key constraints.
+- Associate alert records with their corresponding monitoring metrics.
+- Use parameterized SQL queries for database operations.
+- Generate five SQL-based historical performance and alert reports.
+- Support database transactions, duplicate prevention, and rollback during demo initialization.
+
+### Interactive Dashboard and Visualization
+
+- Provide four dedicated Streamlit monitoring and analytics pages.
+- Support custom multipage navigation and interactive charts.
+- Display system health indicators, performance metrics, and analytical tables.
+- Support native Light and Dark themes with centralized configuration.
+- Cache database queries and provide manual dashboard refresh.
+- Handle empty monitoring datasets.
+- Retrieve historical monitoring records without modifying those records.
+- Generate five static Matplotlib charts.
+
+### Configuration, Testing, and Deployment
+
+- Select the operating mode through the `ITOPS360_MODE` environment variable.
+- Validate application configuration and reject unsupported operating modes.
+- Prevent the monitoring scheduler from starting in Demo Mode.
+- Generate reproducible synthetic monitoring data using a fixed random seed.
+- Protect the local monitoring database during demo initialization.
+- Maintain 48 automated unit tests and a GitHub Actions CI workflow.
+- Host the public demonstration on Streamlit Community Cloud.
+- Support GitHub-connected application updates.
 
 ## Interactive Streamlit Dashboard
 
-ITOps360 includes an interactive multipage dashboard built with Streamlit and Pandas. The dashboard provides a centralized interface for exploring system health, historical resource utilization, alert activity, and SQL-based monitoring reports.
+The Streamlit dashboard provides a centralized interface for exploring system health, historical resource utilization, alert activity, and SQL-based monitoring reports.
 
-The dashboard retrieves monitoring data from the existing SQLite database without modifying stored monitoring records.
+The dashboard and monitoring scheduler operate independently. Starting the dashboard does not automatically start the monitoring scheduler.
 
-### System Overview
+| Dashboard Page | Analytical Capabilities |
+|---|---|
+| System Overview | Latest health status, resource metrics, historical averages and maximums, performance trends, daily monitoring activity, and alert summaries |
+| Performance Monitoring | CPU, memory, and disk KPIs, historical trends, daily averages, and recent monitoring records |
+| Alerts & Events | Alert history, status filtering, alert frequency, and related monitoring metrics retrieved through SQL joins |
+| SQL Reports & Analytics | Five SQL-based reports presented through summary metrics, interactive charts, and analytical tables |
 
-- Display the latest overall system health status.
-- Monitor CPU, memory, and disk utilization.
-- Display historical average and maximum resource utilization.
-- Visualize resource utilization trends.
-- Summarize daily monitoring activity.
-- Display alert status distribution and alert frequency.
-
-### Performance Monitoring
-
-- Display key performance indicators for CPU, memory, and disk utilization.
-- Analyze average and maximum resource usage.
-- Visualize historical resource utilization trends.
-- Analyze daily average system performance.
-- Display recent monitoring records.
-
-### Alerts & Events
-
-- Display historical alert records.
-- Filter recent alerts by health status.
-- Summarize alert counts and status distribution.
-- Visualize daily alert frequency.
-- Display related system metrics associated with alert records using SQL joins.
-
-### SQL Reports & Analytics
-
-The dashboard integrates five SQL-based reports:
-
-- System Performance Report
-- Daily Monitoring Report
-- Daily Average Resource Utilization Report
-- Alert Frequency Report
-- Alert Status Distribution Report
-
-These reports are presented through interactive charts, summary metrics, and data tables.
-
-### Dashboard Features
-
-- Custom multipage navigation.
-- Shared Dark and Light appearance modes.
-- Persistent theme selection when navigating between pages.
-- Cached database queries to reduce repeated data retrieval.
-- Manual data refresh functionality.
-- Interactive charts and data tables.
-- Read-only access to historical monitoring data.
-- Empty-state handling when monitoring records are unavailable.
-
-The dashboard operates independently from the monitoring scheduler. The scheduler collects and stores monitoring data, while the dashboard provides visualization and analysis of the stored records.
+The detailed alert history and related system metrics views display up to 100 recent alert records. Status filtering applies to the retrieved alert history, while aggregate SQL reports analyze the complete alert dataset in the active database.
 
 ### Dashboard Preview
 
-The following screenshots demonstrate the interactive ITOps360 dashboard, including system health monitoring, historical performance analysis, alert management, and SQL-based reporting.
+![ITOps360 Public Demo Dashboard](docs/screenshots/demo_dashboard_overview.png)
 
-![ITOps360 Dashboard Overview](docs/screenshots/dashboard_overview.png)
+*Public demonstration dashboard featuring synthetic monitoring data, multipage navigation, system health indicators, and historical performance analytics.*
 
-*ITOps360 dashboard featuring custom multipage navigation, Dark and Light appearance modes, system health indicators, resource utilization metrics, and historical performance summaries.*
+**[Explore the Interactive Dashboard](https://itops360.streamlit.app/)**
 
-The screenshots use a small dataset collected and created during local development and testing. The alert records include test alerts used to verify alert handling and database relationships.
+### Synthetic Demo Dataset
+
+The demonstration dataset contains 720 hourly monitoring records across 30 days and 241 alerts generated from simulated system health transitions.
+
+| Alert Status | Total Alerts | Percentage |
+|---|---:|---:|
+| Healthy Recovery | 114 | 47.30% |
+| Warning | 94 | 39.00% |
+| Critical | 33 | 13.69% |
+| **Total** | **241** | **Approximately 100%** |
+
+Individual percentages are rounded independently.
+
+| Resource | Average Usage | Maximum Usage |
+|---|---:|---:|
+| CPU | 48.73% | 99.78% |
+| Memory | 58.76% | 99.59% |
+| Disk | 51.84% | 99.21% |
+
+These values describe the reproducible synthetic dataset, not production infrastructure, personal computer activity, or real operational incidents.
+
+Displayed dates may change when the demo database is regenerated.
 
 ### Detailed Dashboard Screenshots
 
 <details>
-<summary><strong>System Overview (3 screenshots)</strong></summary>
+<summary><strong>System Overview — 3 screenshots</strong></summary>
 
-#### Overall System Health and Performance
+#### Overall System Health and Performance History
 
-![Overall System Health and Performance](docs/screenshots/system_overview_01.png)
+![Demo System Overview and Performance History](docs/screenshots/demo_system_overview_01.png)
 
-#### Performance History and Daily Monitoring Summary
+#### Daily Monitoring Summary and Alert Status Breakdown
 
-![Performance History and Daily Monitoring Summary](docs/screenshots/system_overview_02.png)
+![Demo Daily Monitoring Summary and Alert Breakdown](docs/screenshots/demo_system_overview_02.png)
 
-#### Alert Summary and Alert Frequency
+#### Historical Alert Frequency
 
-![Alert Summary and Alert Frequency](docs/screenshots/system_overview_03.png)
-
-</details>
-
-<details>
-<summary><strong>Performance Monitoring (2 screenshots)</strong></summary>
-
-#### Performance KPIs, Maximum Resource Usage, and Historical Trends
-
-![Performance Monitoring KPIs and Trends](docs/screenshots/performance_monitoring_01.png)
-
-#### Daily Performance Analysis and Recent Monitoring Records
-
-![Daily Performance Analysis and Recent Records](docs/screenshots/performance_monitoring_02.png)
+![Demo System Overview Alert Frequency](docs/screenshots/demo_system_overview_03.png)
 
 </details>
 
 <details>
-<summary><strong>Alerts &amp; Events (2 screenshots)</strong></summary>
+<summary><strong>Performance Monitoring — 2 screenshots</strong></summary>
+
+#### Performance KPIs, Maximum Resource Usage, and Trends
+
+![Demo Performance Monitoring KPIs and Trends](docs/screenshots/demo_performance_monitoring_01.png)
+
+#### Daily Performance Analysis and Recent Records
+
+![Demo Daily Performance Analysis and Recent Records](docs/screenshots/demo_performance_monitoring_02.png)
+
+</details>
+
+<details>
+<summary><strong>Alerts &amp; Events — 2 screenshots</strong></summary>
 
 #### Alert Overview, Status Filtering, and Alert History
 
-![Alert Overview and History](docs/screenshots/alerts_events_01.png)
+![Demo Alert Overview and Alert History](docs/screenshots/demo_alerts_events_01.png)
 
-#### Alert Frequency Analysis and Related System Metrics
+#### Alert Frequency and Related System Metrics
 
-![Alert Frequency and Related System Metrics](docs/screenshots/alerts_events_02.png)
+![Demo Alert Frequency and Related System Metrics](docs/screenshots/demo_alerts_events_02.png)
 
 </details>
 
 <details>
-<summary><strong>SQL Reports &amp; Analytics (5 screenshots)</strong></summary>
+<summary><strong>SQL Reports &amp; Analytics — 5 screenshots</strong></summary>
 
 #### System Performance Report
 
-![System Performance Report](docs/screenshots/sql_reports_01.png)
+![Demo SQL System Performance Report](docs/screenshots/demo_sql_reports_01.png)
 
 #### Daily Monitoring Report
 
-![Daily Monitoring Report](docs/screenshots/sql_reports_02.png)
+![Demo SQL Daily Monitoring Report](docs/screenshots/demo_sql_reports_02.png)
 
 #### Daily Average Resource Utilization Report
 
-![Daily Average Resource Utilization Report](docs/screenshots/sql_reports_03.png)
+![Demo SQL Daily Average Resource Utilization Report](docs/screenshots/demo_sql_reports_03.png)
 
 #### Alert Frequency Report
 
-![Alert Frequency Report](docs/screenshots/sql_reports_04.png)
+![Demo SQL Alert Frequency Report](docs/screenshots/demo_sql_reports_04.png)
 
 #### Alert Status Distribution Report
 
-![Alert Status Distribution Report](docs/screenshots/sql_reports_05.png)
+![Demo SQL Alert Status Distribution Report](docs/screenshots/demo_sql_reports_05.png)
 
 </details>
 
-All dashboard screenshots are available in the [`docs/screenshots/`](docs/screenshots/) directory.
+### Native Light and Dark Themes
+
+ITOps360 uses native Streamlit appearance settings, centralized theme configuration in `.streamlit/config.toml`, and shared styling and color utilities in `dashboard/theme.py`.
+
+Users can change the appearance through:
+
+**⋮ → Settings → Theme**
+
+Theme selection is maintained when navigating between dashboard pages within the same application session. Changing the theme does not change the operating mode, monitoring dataset, alert history, or SQL reporting results.
+
+<details>
+<summary><strong>Native Theme Showcase — 2 screenshots</strong></summary>
+
+#### Dark Theme
+
+![ITOps360 Native Dark Theme](docs/screenshots/demo_dark_theme.png)
+
+#### Light Theme
+
+![ITOps360 Native Light Theme](docs/screenshots/demo_light_theme.png)
+
+Both screenshots demonstrate the same Performance Monitoring page and synthetic dataset under different appearance modes.
+
+</details>
+
+All 15 dashboard screenshots are available in [`docs/screenshots/`](docs/screenshots/).
+
+The screenshots document the public demonstration at the time of capture and complement, rather than replace, automated testing and manual application verification.
+
+For detailed theme configuration, color palettes, shared styling, and verification results, see [Native Theme Architecture](docs/native-theme-architecture.md).
+
+## System Architecture
+
+ITOps360 follows a modular, configuration-driven architecture that separates monitoring, automation, database management, analytics, presentation, and deployment.
+
+```mermaid
+flowchart TD
+    CONFIG["Application Configuration: ITOPS360_MODE"] --> MODE{"Application Mode"}
+
+    subgraph LOCAL["Local Mode"]
+        OS["Operating System"]
+        SCHED["Monitoring Scheduler"]
+        MON["System Monitoring Modules"]
+        HEALTH["Health Assessment"]
+        ALERT["Alert Manager"]
+        LOG["Application Logging"]
+        LDB[("Local SQLite Database")]
+
+        SCHED --> MON
+        OS --> MON
+        MON --> HEALTH
+        HEALTH --> ALERT
+        HEALTH --> LDB
+        ALERT --> LDB
+        ALERT --> LOG
+        SCHED --> LOG
+    end
+
+    subgraph DEMO["Demo Mode"]
+        INIT["Demo Database Initialization"]
+        GEN["Synthetic Data Generator"]
+        DDB[("Demo SQLite Database")]
+
+        INIT --> GEN
+        GEN --> DDB
+    end
+
+    MODE -->|Local| SCHED
+    MODE -->|Demo| INIT
+    MODE --> DB["Database Selection Layer"]
+    LDB --> DB
+    DDB --> DB
+
+    subgraph ANALYTICS["Analytics and Presentation"]
+        SQL["SQL Reporting"]
+        MPL["Matplotlib Visualization"]
+        PNG["Static PNG Charts"]
+        DASH["Streamlit Dashboard"]
+        THEME["Native Theme Configuration"]
+
+        MPL --> PNG
+        SQL --> DASH
+        SQL --> MPL
+        THEME --> DASH
+        DASH --> P1["System Overview"]
+        DASH --> P2["Performance Monitoring"]
+        DASH --> P3["Alerts & Events"]
+        DASH --> P4["SQL Reports & Analytics"]
+    end
+
+    DB --> SQL
+    DB --> MPL
+    DB --> DASH
+
+    DASH --> HOST["Local Browser"]
+    DASH --> CLOUD["Streamlit Community Cloud: Demo Only"]
+
+    GIT["GitHub Repository"] --> CI["GitHub Actions"]
+    CI --> TESTS["48 Automated Tests"]
+    GIT -.->|Application Updates| CLOUD
+```
+
+### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| Application Configuration | Validate the operating mode and select the active database |
+| Monitoring Modules | Collect system information and resource utilization statistics |
+| Health Assessment | Classify CPU, memory, and disk health |
+| Scheduler | Coordinate periodic monitoring cycles in Local Mode |
+| Alert Manager | Detect health transitions and generate alerts |
+| Logging | Record monitoring events, alerts, and application errors |
+| Demo Data Module | Generate synthetic records and safely initialize the demo database |
+| Database Layer | Manage SQLite connections, schemas, relationships, and data retrieval |
+| SQL Reporting | Aggregate historical monitoring metrics and alert records |
+| Visualization | Generate static performance and alert charts |
+| Dashboard | Present interactive monitoring and analytics pages |
+| Native Theme Configuration | Provide centralized appearance settings and theme-aware styling |
+| Cloud Deployment | Host the public dashboard independently of the local environment |
+| Continuous Integration | Automatically execute the unit test suite |
+
+The architecture reuses the same database schema, reporting functions, and dashboard components across both operating modes while maintaining separate data files.
+
+GitHub Actions testing and Streamlit Community Cloud deployment are separate processes. The CI workflow does not implement a deployment approval gate.
+
+## Technologies Used
+
+| Category | Technologies and Tools |
+|---|---|
+| Programming | Python |
+| System Monitoring | psutil |
+| Database Management | SQLite, sqlite3, SQLite transactions |
+| Data Analytics | SQL, Pandas |
+| Data Visualization | Matplotlib |
+| Interactive Dashboard | Streamlit |
+| Application Configuration | TOML, environment variables, Streamlit Secrets |
+| Synthetic Data | Python random module |
+| Logging | Python logging module |
+| Automated Testing | unittest, unittest.mock |
+| Version Control | Git, GitHub, GitHub CLI |
+| Continuous Integration | GitHub Actions |
+| Cloud Hosting | Streamlit Community Cloud |
+| Dependency Management | pip, requirements.txt |
+| Development Tools | VS Code, DB Browser for SQLite |
+| Development Environment | macOS |
+| CI Environment | Ubuntu |
+
+### Application Dependencies
+
+| Package | Version |
+|---|---|
+| psutil | 7.2.2 |
+| matplotlib | 3.11.2 |
+| pandas | 3.1.2 |
+| streamlit | 1.69.0 |
+
+The project was developed using Python 3.14.7 locally and verified through a Python 3.14 GitHub Actions environment.
+
+Direct application dependencies are pinned in `requirements.txt`.
+
+## Application Operating Modes
+
+| Capability | Local Mode | Demo Mode |
+|---|---|---|
+| Data Source | Actual local system metrics | Synthetic monitoring records |
+| Database | `data/itops360.db` | `data/itops360_demo.db` |
+| Monitoring Scheduler | Enabled | Disabled |
+| Data Initialization | Local monitoring workflow | Automatic synthetic initialization when required |
+| SQL Reporting | Supported | Supported |
+| Dashboard Pages | 4 | 4 |
+| Native Themes | Light and Dark | Light and Dark |
+| Public Cloud Deployment | Not used | Supported |
+
+Local Mode is the default operating mode.
+
+The `ITOPS360_MODE` environment variable controls mode selection. Application configuration is implemented in `src/config.py`.
+
+Demo initialization uses database transactions, duplicate prevention, and local database protection. The two databases remain separate and their records are not combined.
+
+The public deployment is configured to use Demo Mode through Streamlit Secrets.
+
+See [Application Operating Modes](docs/application-operating-modes.md) for configuration functions, database isolation, and implementation details.
+
+## Quick Start
+
+### Prerequisites
+
+- Python 3.14
+- Git
+- Terminal
+- Web browser
+
+VS Code and DB Browser for SQLite are optional development and database inspection tools.
+
+The following commands use a macOS or compatible Unix-style shell. Windows-specific setup has not been independently verified.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/stevenguyen05-lab/ITOPS360.git
+cd ITOPS360
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python3 --version
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Ensure that the Python interpreter used to create the virtual environment is compatible with the project dependencies.
+
+### 3. Install Dependencies
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+### 4. Run the Local Monitoring System
+
+Run a system monitoring check:
+
+```bash
+ITOPS360_MODE=local python -m src.monitoring.system_monitor
+```
+
+Start the automated monitoring scheduler:
+
+```bash
+ITOPS360_MODE=local python -m src.automation.scheduler
+```
+
+The scheduler uses a default monitoring interval of 60 seconds. Press `Ctrl+C` to stop monitoring gracefully.
+
+In a separate terminal, activate the same virtual environment and launch the dashboard:
+
+```bash
+source .venv/bin/activate
+ITOPS360_MODE=local streamlit run dashboard/app.py
+```
+
+For a fresh Local Mode installation, initialize the monitoring database through the monitoring scheduler before exploring historical dashboard reports.
+
+### 5. Run the Synthetic Demo Locally
+
+Alternatively, launch the dashboard using Demo Mode:
+
+```bash
+ITOPS360_MODE=demo streamlit run dashboard/app.py
+```
+
+The application automatically initializes the isolated demo database when required. An active monitoring scheduler is not needed.
+
+Open the dashboard at:
+
+**[http://localhost:8501](http://localhost:8501)**
+
+Stop the running dashboard before switching operating modes.
+
+### 6. Run Automated Tests
+
+```bash
+ITOPS360_MODE=local python -m unittest discover -s tests -v
+```
+
+Expected test suite size: **48 automated tests**.
+
+For complete setup instructions, configuration guidance, and troubleshooting, see [Installation and Setup](docs/installation-and-setup.md).
+
+## Database and SQL Analytics
+
+ITOps360 uses SQLite to store historical monitoring metrics and alert records.
+
+Both operating modes share the same relational database schema while using separate database files.
+
+Historical monitoring records store timestamps, overall CPU utilization, memory utilization, disk utilization, and overall system health status. Per-core CPU utilization, CPU frequency, and cumulative network statistics are monitoring capabilities but are not persisted in the current database schema.
+
+### Database Schema
+
+| Table | Column | Description |
+|---|---|---|
+| system_metrics | id | Primary key |
+| system_metrics | timestamp | Monitoring record timestamp |
+| system_metrics | cpu_usage | CPU utilization percentage |
+| system_metrics | memory_usage | Memory utilization percentage |
+| system_metrics | disk_usage | Disk utilization percentage |
+| system_metrics | overall_status | Overall system health status |
+| alerts | id | Primary key |
+| alerts | timestamp | Alert timestamp |
+| alerts | previous_status | Previous system health status |
+| alerts | current_status | New system health status |
+| alerts | message | Alert description |
+| alerts | metric_id | Foreign key referencing system_metrics.id |
+
+```mermaid
+erDiagram
+    SYSTEM_METRICS o|--o{ ALERTS : associates
+    SYSTEM_METRICS {
+        integer id PK
+        text timestamp
+        real cpu_usage
+        real memory_usage
+        real disk_usage
+        text overall_status
+    }
+    ALERTS {
+        integer id PK
+        text timestamp
+        text previous_status
+        text current_status
+        text message
+        integer metric_id FK
+    }
+```
+
+The `metric_id` relationship connects an alert to the monitoring record associated with its health status transition.
+
+SQLite foreign key constraints are enabled. Historical alerts without an associated metric can remain available for reporting through a LEFT JOIN.
+
+Database operations are implemented in `src/database/database_manager.py`, while synthetic data generation and demo initialization are implemented in `src/database/demo_data.py`.
+
+### SQL Reporting Functions
+
+The reporting module, `src/database/reporting.py`, provides five analytical functions.
+
+| Function | Analytical Purpose |
+|---|---|
+| `get_system_performance_report()` | Calculate record counts, average utilization, and maximum utilization |
+| `get_daily_monitoring_report()` | Summarize monitoring records by date |
+| `get_daily_average_report()` | Calculate daily average CPU, memory, and disk utilization |
+| `get_alert_frequency_report()` | Aggregate alert counts by date |
+| `get_alert_status_report()` | Analyze alert counts and percentages by health status |
+
+The reporting layer demonstrates SQL aggregation, date-based grouping, relational queries, and historical performance analysis.
+
+These reports support both operating modes and are integrated into the interactive Streamlit dashboard.
 
 ## System Monitoring Visualizations
 
-The following charts are generated from monitoring data stored in the SQLite database.
+The Matplotlib visualization module, `src/visualization/system_charts.py`, generates five static charts from historical monitoring and alert data.
+
+| Chart | Output File |
+|---|---|
+| CPU Usage | `reports/charts/cpu_usage.png` |
+| Memory Usage | `reports/charts/memory_usage.png` |
+| Disk Usage | `reports/charts/disk_usage.png` |
+| Daily Alert Frequency | `reports/charts/alert_frequency.png` |
+| Alert Status Distribution | `reports/charts/alert_status_distribution.png` |
+
+<details>
+<summary><strong>View Static Monitoring Charts — 5 images</strong></summary>
 
 ### CPU Usage
 
@@ -179,247 +612,161 @@ The following charts are generated from monitoring data stored in the SQLite dat
 
 ![Alert Status Distribution](reports/charts/alert_status_distribution.png)
 
-## Features
+</details>
 
-### 1. System Information Monitoring
-- Collect operating system and system information.
-- Retrieve hostname and platform details.
-- Monitor essential system resources.
+These static charts are historical visualization artifacts and are separate from the interactive synthetic demo dashboard screenshots.
 
-### 2. CPU Monitoring
-- Monitor overall CPU utilization.
-- Retrieve per-core CPU usage.
-- Collect CPU frequency information.
-- Evaluate CPU health using predefined thresholds.
+## Automated Testing and CI
 
-### 3. Memory Monitoring
-- Retrieve total and available memory.
-- Monitor memory utilization.
-- Evaluate memory health status.
+ITOps360 includes 48 automated unit tests implemented using Python's unittest framework.
 
-### 4. Disk Monitoring
-- Retrieve total, used, and available disk space.
-- Monitor disk utilization.
-- Evaluate disk health status.
+### Test Suite Breakdown
 
-### 5. Network Monitoring
-- Collect network bytes sent and received.
-- Track network packets sent and received.
-- Retrieve network I/O statistics using `psutil`.
-- Track cumulative network I/O statistics rather than real-time network throughput.
+| Test Area | Automated Tests |
+|---|---:|
+| Alert Management | 4 |
+| Application Configuration | 5 |
+| Database Management | 9 |
+| Synthetic Demo Data | 11 |
+| SQL Reporting | 10 |
+| Monitoring Scheduler | 3 |
+| Data Visualization | 6 |
+| **Total** | **48** |
 
-### 6. System Health Assessment
-- Combine CPU, memory, and disk monitoring results.
-- Assign an overall system health status.
-- Identify potential resource utilization issues.
+The test suite uses controlled inputs, temporary databases, and mocked dependencies to verify application behavior while protecting existing runtime data.
 
-Health status thresholds:
+Testing includes configuration validation, database operations, foreign key relationships, duplicate prevention, concurrent demo initialization, transaction rollback, SQL reporting, scheduling, and chart generation.
 
-| Status | Resource Utilization |
+### GitHub Actions
+
+The [CI workflow](.github/workflows/python-tests.yml) runs the automated test suite using Python 3.14 on Ubuntu.
+
+The workflow supports:
+
+- Push events targeting the main branch.
+- Pull requests targeting the main branch.
+- Manual workflow execution.
+
+### Verification Results
+
+| Verification Activity | Recorded Result |
 |---|---|
-| Healthy | Below 80% |
-| Warning | 80%–89.9% |
-| Critical | 90% or higher |
+| Local Automated Testing | 48/48 PASS |
+| GitHub Actions Automated Testing | 48/48 PASS |
+| Local Dashboard Verification | 138/138 criteria PASS |
+| Cloud Dashboard Verification | 138/138 criteria PASS |
 
-### 7. Logging and Error Handling
-- Record system monitoring events.
-- Support INFO, WARNING, and ERROR logging levels.
-- Write logs to `logs/itops360.log`.
-- Handle and record application errors.
+The automated test suite increased from 32 to 48 tests during development, representing a 50% increase in test count.
 
-### 8. Automated Monitoring and Alerts
-- Run system health checks periodically.
-- Support configurable monitoring intervals.
-- Detect changes in overall system health.
-- Generate log alerts when health status changes.
-- Record health status changes in the database.
-- Handle keyboard interruption and stop monitoring gracefully.
+The local and GitHub Actions automated results represent executions of the same test suite. Dashboard verification criteria are manual acceptance checks and are not additional automated unit tests.
 
-### 9. SQLite Database Integration
-- Create and initialize a local SQLite database.
-- Store CPU, memory, and disk metrics.
-- Record overall system health status.
-- Store alert history and health status changes.
-- Associate alert records with system metric records using a foreign key.
-- Enforce SQLite foreign key constraints.
-- Retrieve recent monitoring metrics and alert records.
-- Use parameterized SQL queries for database operations.
+These recorded results demonstrate the verified application behavior at the time of testing. They do not establish measured code coverage, production availability, security certification, or enterprise scalability.
 
-### 10. SQL Reporting and Data Analysis
-- Generate overall system performance reports.
-- Calculate average and maximum CPU, memory, and disk utilization.
-- Generate daily monitoring summaries.
-- Analyze daily average resource utilization.
-- Report alert frequency by date.
-- Analyze alert distribution by health status.
+See [Automated Testing and Continuous Integration](docs/automated-testing-and-ci.md) for test isolation, CI configuration, regression results, and verification limitations.
 
-Reporting functions are implemented in `src/database/reporting.py`.
+## Cloud Deployment
 
-### 11. Data Visualization
+The public ITOps360 dashboard is hosted on Streamlit Community Cloud.
 
-- Generate CPU utilization charts.
-- Generate memory utilization charts.
-- Generate disk utilization charts.
-- Generate daily alert frequency charts.
-- Generate alert status distribution charts.
-- Save generated charts as PNG files in `reports/charts/`.
-
-Visualization functions are implemented in `src/visualization/system_charts.py`.
-
-### 12. Interactive Streamlit Dashboard
-
-- Provide a centralized interface for system monitoring and historical data analysis.
-- Support four dedicated monitoring and reporting pages.
-- Display system health indicators and resource utilization metrics.
-- Visualize historical performance trends and alert activity.
-- Integrate SQL-based reports with interactive charts and data tables.
-- Support custom multipage navigation and shared Dark and Light appearance modes.
-- Cache database queries and support manual data refresh.
-- Retrieve stored monitoring data without modifying monitoring records.
-
-The dashboard is implemented in the `dashboard/` directory using Streamlit and Pandas.
-
-### 13. Automated Testing and Continuous Integration
-
-- Implement automated unit tests using Python's unittest framework.
-- Use mock dependencies to isolate application components during testing.
-- Test alert management, database operations, SQL reporting, scheduling, and visualization.
-- Automatically run tests through GitHub Actions.
-- Trigger automated testing on pushes and pull requests targeting the main branch.
-- Support manual workflow execution.
-- Manage project dependencies through `requirements.txt`.
-
-The GitHub Actions workflow is implemented in `.github/workflows/python-tests.yml`.
-
-## Technologies Used
-
-| Technology | Purpose |
+| Deployment Setting | Configuration |
 |---|---|
-| **Python** | Core programming language. |
-| **psutil** | System resource and process monitoring. |
-| **SQLite** | Local database for monitoring metrics and alerts. |
-| **SQL** | Database queries, reporting, and data analysis. |
-| **sqlite3** | Python interface for SQLite. |
-| **Matplotlib** | Static data visualization and chart generation. |
-| **Pandas** | Data processing, transformation, and analysis. |
-| **Streamlit** | Interactive multipage monitoring dashboard. |
-| **logging** | Application logging and error tracking. |
-| **unittest** | Automated unit testing. |
-| **unittest.mock** | Mocking dependencies during testing. |
-| **Git** | Source code version control. |
-| **GitHub** | Repository hosting and project management. |
-| **GitHub Actions** | Continuous integration and automated testing. |
-| **GitHub CLI** | Command-line repository and workflow management. |
-| **pip** | Python package installation and dependency management. |
-| **VS Code** | Development environment. |
-| **DB Browser for SQLite** | Database inspection and SQL query execution. |
-| **macOS** | Primary development environment. |
-| **Ubuntu** | GitHub Actions continuous integration environment. |
+| Repository | `stevenguyen05-lab/ITOPS360` |
+| Branch | main |
+| Application Entry Point | `dashboard/app.py` |
+| Python Version | 3.14 |
+| Operating Mode | Demo |
+| Public URL | [itops360.streamlit.app](https://itops360.streamlit.app/) |
 
-## System Architecture
+The public application automatically initializes its synthetic database when required and operates independently of the local monitoring environment.
 
-ITOps360 follows a modular architecture that separates system monitoring, automation, database management, reporting, visualization, and dashboard presentation.
+GitHub-connected deployment supports application updates when repository changes are pushed.
 
-```mermaid
-flowchart TD
-    A["Operating System"] --> B["System Monitoring Modules"]
-    B --> C["System Health Assessment"]
-    D["Monitoring Scheduler"] --> B
-    C --> E["Alert Manager"]
-    C --> F["SQLite Database"]
-    E --> F
-    E --> G["Application Logging"]
-    F --> H["SQL Reporting Layer"]
-    F --> I["Matplotlib Visualization"]
-    F --> J["Streamlit Dashboard"]
-    H --> I
-    H --> J
-    I --> K["Static PNG Charts"]
-    J --> L["System Overview"]
-    J --> M["Performance Monitoring"]
-    J --> N["Alerts & Events"]
-    J --> O["SQL Reports & Analytics"]
-```
+Cloud storage may be ephemeral, and the free hosting environment may enter a sleep state after inactivity.
 
-### Architecture Components
+Runtime databases, database backups, application logs, virtual environments, and Streamlit secrets files are excluded from the intended repository contents.
 
-| Component | Responsibility |
-|---|---|
-| System Monitoring | Collect CPU, memory, disk, and network statistics using psutil. |
-| Health Assessment | Evaluate resource utilization and determine overall system health. |
-| Monitoring Scheduler | Execute periodic monitoring cycles and coordinate data collection. |
-| Alert Manager | Detect health status changes and generate alerts. |
-| Logging System | Record monitoring events, alerts, and application errors. |
-| SQLite Database | Store historical system metrics and alert records. |
-| SQL Reporting | Aggregate and analyze historical monitoring data. |
-| Matplotlib Visualization | Generate static performance and alert charts. |
-| Streamlit Dashboard | Present monitoring data through interactive charts, metrics, and tables. |
-| GitHub Actions | Automatically execute the unit test suite in a continuous integration environment. |
-
-The monitoring scheduler and Streamlit dashboard operate independently. The scheduler collects and stores monitoring records, while the dashboard retrieves existing data for visualization and analysis.
-
-GitHub Actions supports the development workflow by running automated tests independently of the monitoring application.
+See [Cloud Deployment](docs/cloud-deployment.md) for deployment configuration, runtime initialization, privacy considerations, and operational limitations.
 
 ## Project Structure
+
+ITOps360 separates application configuration, monitoring, automation, database management, analytics, dashboard presentation, testing, and technical documentation.
+
+<details>
+<summary><strong>View Complete Repository Structure</strong></summary>
 
 ```text
 ITOPS360/
 ├── .github/
 │   └── workflows/
 │       └── python-tests.yml
-│
+├── .streamlit/
+│   └── config.toml
 ├── dashboard/
 │   ├── app.py
+│   ├── theme.py
 │   └── pages/
 │       ├── alerts.py
 │       ├── performance.py
 │       └── reports.py
-│
 ├── docs/
+│   ├── application-operating-modes.md
+│   ├── automated-testing-and-ci.md
+│   ├── cloud-deployment.md
+│   ├── development-roadmap.md
+│   ├── installation-and-setup.md
+│   ├── native-theme-architecture.md
 │   └── screenshots/
-│       ├── alerts_events_01.png
-│       ├── alerts_events_02.png
-│       ├── dashboard_overview.png
-│       ├── performance_monitoring_01.png
-│       ├── performance_monitoring_02.png
-│       ├── sql_reports_01.png
-│       ├── sql_reports_02.png
-│       ├── sql_reports_03.png
-│       ├── sql_reports_04.png
-│       ├── sql_reports_05.png
-│       ├── system_overview_01.png
-│       ├── system_overview_02.png
-│       └── system_overview_03.png
-│
+│       ├── demo_alerts_events_01.png
+│       ├── demo_alerts_events_02.png
+│       ├── demo_dark_theme.png
+│       ├── demo_dashboard_overview.png
+│       ├── demo_light_theme.png
+│       ├── demo_performance_monitoring_01.png
+│       ├── demo_performance_monitoring_02.png
+│       ├── demo_sql_reports_01.png
+│       ├── demo_sql_reports_02.png
+│       ├── demo_sql_reports_03.png
+│       ├── demo_sql_reports_04.png
+│       ├── demo_sql_reports_05.png
+│       ├── demo_system_overview_01.png
+│       ├── demo_system_overview_02.png
+│       └── demo_system_overview_03.png
+├── reports/
+│   └── charts/
+│       ├── alert_frequency.png
+│       ├── alert_status_distribution.png
+│       ├── cpu_usage.png
+│       ├── disk_usage.png
+│       └── memory_usage.png
 ├── src/
-│   ├── monitoring/
-│   │   ├── __init__.py
-│   │   ├── system_monitor.py
-│   │   ├── cpu_monitor.py
-│   │   ├── memory_monitor.py
-│   │   ├── disk_monitor.py
-│   │   ├── network_monitor.py
-│   │   ├── health_check.py
-│   │   └── logger.py
-│   │
+│   ├── config.py
 │   ├── automation/
 │   │   ├── __init__.py
-│   │   ├── scheduler.py
-│   │   └── alert_manager.py
-│   │
+│   │   ├── alert_manager.py
+│   │   └── scheduler.py
 │   ├── database/
 │   │   ├── __init__.py
 │   │   ├── database_manager.py
+│   │   ├── demo_data.py
 │   │   └── reporting.py
-│   │
+│   ├── monitoring/
+│   │   ├── __init__.py
+│   │   ├── cpu_monitor.py
+│   │   ├── disk_monitor.py
+│   │   ├── health_check.py
+│   │   ├── logger.py
+│   │   ├── memory_monitor.py
+│   │   ├── network_monitor.py
+│   │   └── system_monitor.py
 │   └── visualization/
 │       ├── __init__.py
 │       └── system_charts.py
-│
 ├── tests/
 │   ├── test_alert_manager.py
+│   ├── test_config.py
 │   ├── test_cpu_monitor.py
 │   ├── test_database_manager.py
+│   ├── test_demo_data.py
 │   ├── test_disk_monitor.py
 │   ├── test_error_handling.py
 │   ├── test_health_check.py
@@ -429,362 +776,89 @@ ITOPS360/
 │   ├── test_reporting.py
 │   ├── test_scheduler.py
 │   └── test_visualization.py
-│
-├── reports/
-│   └── charts/
-│       ├── alert_frequency.png
-│       ├── alert_status_distribution.png
-│       ├── cpu_usage.png
-│       ├── disk_usage.png
-│       └── memory_usage.png
-│
-├── data/                  # Local SQLite database
-├── logs/                  # Local application logs
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-The `data/` and `logs/` directories contain local runtime data and are excluded from Git tracking. The Python virtual environment, database backups, and temporary development files are also excluded from the repository.
+</details>
 
-## Installation and Setup
+### Directory Responsibilities
 
-### Prerequisites
-
-- Python 3.14 (developed and tested with Python 3.14.7).
-- Git.
-- A terminal or command-line environment.
-- A web browser for accessing the Streamlit dashboard.
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/stevenguyen05-lab/ITOPS360.git
-cd ITOPS360
-```
-
-### 2. Create a Virtual Environment
-
-```bash
-python3 -m venv .venv
-```
-
-### 3. Activate the Virtual Environment
-
-macOS / Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-### 4. Install Dependencies
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-The project uses the following pinned third-party dependencies:
-
-| Dependency | Version |
+| Directory | Responsibility |
 |---|---|
-| psutil | 7.2.2 |
-| Matplotlib | 3.11.2 |
-| Pandas | 3.1.2 |
-| Streamlit | 1.69.0 |
+| `.github/workflows/` | Continuous integration and automated testing |
+| `.streamlit/` | Application and native theme configuration |
+| `dashboard/` | Dashboard entry point and shared styling |
+| `dashboard/pages/` | Dedicated monitoring and analytics pages |
+| `docs/` | Detailed technical documentation |
+| `docs/screenshots/` | 15 public demonstration screenshots |
+| `reports/charts/` | Five static Matplotlib visualizations |
+| `src/automation/` | Monitoring scheduling and alert management |
+| `src/database/` | Database operations, synthetic data, and SQL reporting |
+| `src/monitoring/` | System monitoring, health assessment, and logging |
+| `src/visualization/` | Static chart generation |
+| `tests/` | Automated testing modules and supporting test files |
 
-Python standard library modules, including sqlite3, logging, and unittest, do not require separate installation.
+### Runtime Files
 
-### 5. Run System Monitoring
+The following files and directories may be created during local development or application execution and are not part of the intended tracked repository structure.
 
-```bash
-python -m src.monitoring.system_monitor
-```
-
-This command runs the system monitoring module to retrieve system information and resource statistics.
-
-### 6. Run Automated Monitoring
-
-```bash
-python -m src.automation.scheduler
-```
-
-The scheduler runs system health checks every 60 seconds by default.
-
-During each monitoring cycle, the scheduler collects system metrics, evaluates overall system health, stores monitoring records in SQLite, and generates alerts when health status changes.
-
-The SQLite database is initialized automatically when the scheduler starts.
-
-Press `Ctrl+C` to stop monitoring gracefully.
-
-### 7. Launch the Interactive Dashboard
-
-Ensure the monitoring scheduler has initialized the database and collected monitoring records before launching the dashboard.
-
-Open a separate terminal, navigate to the project directory, and activate the existing virtual environment if the scheduler is still running.
-
-```bash
-streamlit run dashboard/app.py
-```
-
-Open the following URL in a web browser:
-
-[http://localhost:8501](http://localhost:8501)
-
-The dashboard provides four dedicated pages:
-
-| Page | Purpose |
+| Runtime Artifact | Purpose |
 |---|---|
-| System Overview | System health and resource monitoring summary. |
-| Performance Monitoring | Historical resource utilization and performance analysis. |
-| Alerts & Events | Alert history, status filtering, and related system metrics. |
-| SQL Reports & Analytics | SQL-based monitoring reports and interactive visualizations. |
+| `.venv/` | Isolated Python virtual environment |
+| `data/itops360.db` | Actual local monitoring data |
+| `data/itops360_demo.db` | Synthetic demonstration data |
+| `logs/itops360.log` | Monitoring events, alerts, and errors |
+| `.streamlit/secrets.toml` | Optional local runtime configuration and secrets |
 
-Users can switch between Dark and Light appearance modes and manually refresh dashboard data.
+The public application does not depend on runtime files stored on the local development machine.
 
-The monitoring scheduler and Streamlit dashboard operate independently. The scheduler can continue collecting monitoring data while the dashboard displays stored records.
+## Technical Documentation
 
-Press `Ctrl+C` in the dashboard terminal to stop the Streamlit server.
+Detailed implementation guidance, architecture explanations, configuration examples, and historical verification results are organized into six supporting documents.
 
-### 8. Run Automated Tests
-
-Run the complete automated test suite:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-The project currently includes 32 automated tests covering alert management, database operations, SQL reporting, scheduling, and visualization.
-
-The automated test suite has been successfully executed locally on macOS and through GitHub Actions on Ubuntu.
-
-## Database and Data Storage
-
-ITOps360 uses SQLite to store monitoring information locally.
-
-**Database location:**
-
-```text
-data/itops360.db
-```
-
-The database contains two primary tables.
-
-**system_metrics**
-- `id` – Primary key.
-- `timestamp` – Monitoring record timestamp.
-- `cpu_usage` – CPU utilization percentage.
-- `memory_usage` – Memory utilization percentage.
-- `disk_usage` – Disk utilization percentage.
-- `overall_status` – Overall system health status.
-
-**alerts**
-- `id` – Primary key.
-- `timestamp` – Alert timestamp.
-- `previous_status` – Previous system health status.
-- `current_status` – New system health status.
-- `message` – Alert description.
-- `metric_id` – Foreign key referencing `system_metrics.id`.
-
-The `metric_id` relationship connects an alert to the monitoring metric record associated with that health status change.
-
-The database supports historical monitoring queries, alert history analysis, and SQL-based reporting.
-
-The SQLite database and application logs are excluded from Git tracking to avoid committing local runtime data.
-
-## SQL Reporting
-
-The reporting module is located at:
-
-```text
-src/database/reporting.py
-```
-
-It provides five reporting functions:
-
-| Function | Description |
+| Document | Contents |
 |---|---|
-| `get_system_performance_report()` | Calculates overall system performance statistics. |
-| `get_daily_monitoring_report()` | Summarizes monitoring records by date. |
-| `get_alert_frequency_report()` | Counts alerts by date. |
-| `get_alert_status_report()` | Analyzes alert counts by health status. |
-| `get_daily_average_report()` | Calculates daily average resource utilization. |
+| [Native Theme Architecture](docs/native-theme-architecture.md) | Native Streamlit themes, configuration, shared styling, color palettes, and theme verification |
+| [Application Operating Modes](docs/application-operating-modes.md) | Local and Demo modes, application configuration, database isolation, and scheduler protection |
+| [Installation and Setup](docs/installation-and-setup.md) | Environment setup, dependency installation, monitoring execution, dashboard usage, and troubleshooting |
+| [Cloud Deployment](docs/cloud-deployment.md) | Streamlit Community Cloud configuration, demo initialization, deployment workflow, and limitations |
+| [Automated Testing and CI](docs/automated-testing-and-ci.md) | Test architecture, test isolation, GitHub Actions, regression testing, and verification results |
+| [Development Roadmap](docs/development-roadmap.md) | Development phases, implementation milestones, project goals, future enhancements, and project status |
 
-These functions use SQL aggregation and database queries to analyze historical monitoring records.
+## Development Roadmap and Status
 
-## Data Visualization
+ITOps360 was developed through seven incremental phases.
 
-The visualization module is located at:
-
-```text
-src/visualization/system_charts.py
-```
-
-It generates five charts using Matplotlib:
-
-| Chart | Output |
-|---|---|
-| CPU Usage | `reports/charts/cpu_usage.png` |
-| Memory Usage | `reports/charts/memory_usage.png` |
-| Disk Usage | `reports/charts/disk_usage.png` |
-| Daily Alert Frequency | `reports/charts/alert_frequency.png` |
-| Alert Status Distribution | `reports/charts/alert_status_distribution.png` |
-
-Generated charts are stored locally in the `reports/charts/` directory and are included in the GitHub repository.
-
-## Automated Testing and Continuous Integration
-
-ITOps360 includes an automated unit testing suite built with Python's `unittest` framework to support application reliability, data integrity, and maintainability.
-
-### Automated Testing
-
-The automated testing suite validates core application components, including alert management, database operations, SQL reporting, automated monitoring, and data visualization.
-
-The project uses `unittest.mock` to isolate dependencies and test application behavior under controlled conditions.
-
-Key testing objectives include:
-
-- Validate alert generation and system health status transitions.
-- Verify SQLite database initialization and monitoring data storage.
-- Validate database relationships and foreign key constraints.
-- Verify SQL reporting calculations and aggregated results.
-- Test automated monitoring scheduler behavior.
-- Validate data visualization and chart generation.
-- Reduce the risk of regressions when modifying existing functionality.
-
-The project currently includes 32 automated unit tests that have successfully passed in both the local development environment and the GitHub Actions continuous integration environment.
-
-The Streamlit dashboard has also been manually tested to verify page navigation, appearance modes, data presentation, and reporting functionality.
-
-### Test Suite Breakdown
-
-| Test Suite | Number of Tests | Testing Focus |
-|---|---:|---|
-| Alert Manager | 4 | Alert generation and health status transitions |
-| Database Manager | 9 | Database initialization, data storage, and foreign key relationships |
-| SQL Reporting | 10 | SQL queries, calculations, and aggregated reporting results |
-| Monitoring Scheduler | 3 | Automated monitoring and scheduler behavior |
-| Data Visualization | 6 | Chart generation and visualization functionality |
-| **Total** | **32** | **Core application functionality** |
-
-All 32 automated unit tests have successfully passed in both the local development environment and the GitHub Actions CI environment.
-
-### Continuous Integration with GitHub Actions
-
-ITOps360 uses GitHub Actions to automatically execute its unit testing suite and validate application functionality when changes are introduced to the repository.
-
-The continuous integration workflow is defined in [`.github/workflows/python-tests.yml`](.github/workflows/python-tests.yml).
-
-#### CI Environment
-
-| Component | Configuration |
-|---|---|
-| CI Platform | GitHub Actions |
-| Operating System | Ubuntu |
-| Python Version | Python 3.14 |
-| Dependency Management | requirements.txt |
-| Testing Framework | Python unittest |
-| Target Branch | main |
-| Automated Unit Tests | 32 |
-
-#### Workflow Triggers
-
-The automated testing workflow supports the following triggers:
-
-- Push events to the `main` branch.
-- Pull requests targeting the `main` branch.
-- Manual workflow execution through `workflow_dispatch`.
-
-#### CI Workflow Process
-
-1. Check out the project repository.
-2. Configure the Python environment.
-3. Install project dependencies from `requirements.txt`.
-4. Execute the automated unit testing suite.
-5. Report the workflow execution and test results.
-
-The automated testing suite is executed using:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-The GitHub Actions status badge at the top of this README reflects the workflow status for the `main` branch.
-
-Continuous integration helps identify regressions, validate core application functionality, and support consistent testing across development environments.
-
-[View GitHub Actions Workflow and Test History](https://github.com/stevenguyen05-lab/ITOPS360/actions/workflows/python-tests.yml)
-
-## Development Roadmap
-
-| Phase | Description | Status |
+| Phase | Development Focus | Status |
 |---|---|---|
-| Phase 1 | Initial System Monitoring | Completed |
-| Phase 2 | Logging and Error Handling | Completed |
-| Phase 3 | Advanced System Monitoring and Health Checks | Completed |
-| Phase 4 | Automated Monitoring and Alerts | Completed |
-| Phase 5 | Database Integration, SQL Reporting, and Visualization | Completed |
-| Phase 6 | Interactive Dashboard, Continuous Integration, Documentation, and Portfolio Preparation | Completed |
+| 1 | Project Setup and System Information Monitoring | Completed |
+| 2 | Logging and Error Handling | Completed |
+| 3 | System Resource Monitoring and Health Assessment | Completed |
+| 4 | Automated Monitoring and Alert Management | Completed |
+| 5 | Database Integration, SQL Reporting, and Visualization | Completed |
+| 6 | Portfolio Documentation and Initial Continuous Integration | Completed |
+| 7 | Demo Mode, Cloud Deployment, and Portfolio Finalization | In Progress |
 
-### Phase 6 Milestones
+The core application capabilities, isolated operating modes, public cloud demonstration, native themes, and automated testing infrastructure have been implemented.
 
-- [x] Develop an interactive multipage Streamlit dashboard.
-- [x] Implement System Overview and Performance Monitoring pages.
-- [x] Implement Alerts & Events and SQL Reports & Analytics pages.
-- [x] Implement custom navigation and shared Dark and Light appearance modes.
-- [x] Integrate SQLite monitoring data and SQL reporting functions.
-- [x] Configure automated testing with GitHub Actions.
-- [x] Create a centralized dependency management file.
-- [x] Capture and document dashboard screenshots.
-- [x] Add GitHub Actions status badge and CI documentation.
-- [x] Complete final project documentation review.
+Final portfolio completion remains subject to documentation acceptance, Git integration, and GitHub repository verification.
 
-## Project Goals
+### Future Enhancements
 
-Through ITOps360, I aim to gain practical experience with:
+Potential future development areas include:
 
-- Python scripting and modular programming.
-- Operating system resource monitoring.
-- IT operations and system health management.
-- Automation and scheduled monitoring.
-- Application logging and error handling.
-- SQLite database management and SQL queries.
-- Database relationships and data integrity.
-- SQL reporting and data analysis.
-- Data manipulation and analysis using Pandas.
-- Data visualization using Matplotlib.
-- Interactive dashboard development using Streamlit.
-- Multipage application design and navigation.
-- User interface customization and appearance management.
-- Automated testing and troubleshooting.
-- Test isolation using mock dependencies.
-- Dependency and virtual environment management.
-- Continuous integration using GitHub Actions.
-- Version control using Git and GitHub.
-- Technical documentation and system architecture design.
-- Building and documenting a practical IT portfolio project.
+- Expanded automated dashboard testing and measured test coverage.
+- Configurable monitoring thresholds and advanced analytical capabilities.
+- Anomaly detection, notification integrations, and report exports.
+- Multi-host monitoring and persistent cloud database storage.
+- Containerized deployment, authentication, and stronger deployment quality gates.
 
-## Project Status
+These enhancements represent future development opportunities rather than currently implemented capabilities or committed delivery timelines.
 
-All six development phases of ITOps360 have been successfully completed.
+See the [Development Roadmap](docs/development-roadmap.md) for detailed milestones, learning objectives, proposed enhancements, and project status.
 
-ITOps360 currently includes the following implemented capabilities:
+---
 
-- Modular system resource monitoring.
-- Automated system health assessment.
-- Application logging and error handling.
-- Scheduled monitoring and alert management.
-- SQLite database integration and foreign key relationships.
-- SQL-based reporting and historical data analysis.
-- Matplotlib data visualization.
-- Interactive multipage Streamlit dashboard.
-- Custom dashboard navigation and shared Dark and Light appearance modes.
-- Automated unit testing and dependency management.
-- Continuous integration using GitHub Actions.
-
-The automated testing suite contains 32 unit tests that have successfully passed in both the local development environment and the GitHub Actions CI environment.
-
-All four Streamlit dashboard pages have been manually tested to verify navigation, appearance modes, monitoring data presentation, alert history, and SQL reporting functionality.
-
-The project includes technical documentation, system architecture diagrams, installation instructions, dashboard screenshots, and continuous integration documentation.
-
-ITOps360 is a completed hands-on learning and portfolio project demonstrating the integration of IT operations, Python automation, database management, SQL analytics, interactive dashboards, and software engineering practices.
+ITOps360 demonstrates the integration of IT operations, Python automation, relational database management, SQL analytics, interactive data visualization, software quality assurance, and cloud deployment in a unified portfolio project.
